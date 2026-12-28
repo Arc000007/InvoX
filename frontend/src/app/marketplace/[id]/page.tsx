@@ -303,7 +303,7 @@ export default function MarketplaceDetailPage() {
     <ProtectedRoute>
     <div className="studio">
       {/* ─── Sticky Header ─── */}
-      <header className="bg-white/80 backdrop-blur-xl border-b border-gray-100 sticky top-0 z-50">
+      <header className="bg-white/80 backdrop-blur-xl border-b border-gray-100 contextBar">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
           <div className="flex items-center gap-4">
             <Link href="/marketplace" className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
@@ -346,7 +346,7 @@ export default function MarketplaceDetailPage() {
           </div>
         ) : (
           <div className="marketBanner h-32">
-            <div className="max-w-7xl mx-auto px-5 sm:px-8"><p className="eyebrow text-[#dafa8d]">Invoice review</p></div>
+            <div className="max-w-7xl mx-auto px-5 sm:px-8"><p className="eyebrow text-white/80">Invoice review</p></div>
           </div>
         )}
 
@@ -819,7 +819,7 @@ export default function MarketplaceDetailPage() {
                           setPayingAll(false);
                         }
                       }}
-                      className="w-full py-3 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl text-sm font-bold hover:shadow-lg hover:shadow-indigo-200 disabled:opacity-60 inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
+                      className="w-full py-3 bg-blue-600 text-white rounded-xl text-sm font-bold hover:shadow-lg disabled:opacity-60 inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
                     >
                       {payingAll ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
                       Pay All Remaining (₹{repayments.filter(r => r.status !== "paid").reduce((s, i) => s + i.total_amount, 0).toLocaleString("en-IN")})
@@ -838,7 +838,7 @@ export default function MarketplaceDetailPage() {
             {/* ── Community Pot Progress Card ── */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-lg p-6">
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+                <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
                   <Users className="w-4 h-4 text-white" />
                 </div>
                 <div>
@@ -929,8 +929,8 @@ export default function MarketplaceDetailPage() {
 
             {/* ──── AI NEGOTIATION CHAT ──── */}
             {isOpen && isLender && (
-              <div className="bg-gradient-to-br from-violet-600 via-purple-600 to-indigo-700 rounded-2xl p-[1px] shadow-xl shadow-purple-100">
-                <div className="bg-gradient-to-br from-violet-600 via-purple-600 to-indigo-700 rounded-2xl p-6 text-white relative overflow-hidden">
+              <div className="bg-blue-600 rounded-2xl p-[1px] shadow-xl ">
+                <div className="bg-blue-600 rounded-2xl p-6 text-white relative overflow-hidden">
                   <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fff' fill-opacity='0.15'%3E%3Ccircle cx='20' cy='20' r='2'/%3E%3C/g%3E%3C/svg%3E\")" }} />
                   <div className="relative">
                     <div className="flex items-center gap-2 mb-2">
@@ -1031,8 +1031,8 @@ export default function MarketplaceDetailPage() {
 
             {/* ──── Vendor: View Negotiations on this listing ──── */}
             {isOpen && !isLender && listingNegotiations.length > 0 && (
-              <div className="bg-gradient-to-br from-violet-600 via-purple-600 to-indigo-700 rounded-2xl p-[1px] shadow-xl shadow-purple-100">
-                <div className="bg-gradient-to-br from-violet-600 via-purple-600 to-indigo-700 rounded-2xl p-6 text-white relative overflow-hidden">
+              <div className="bg-blue-600 rounded-2xl p-[1px] shadow-xl ">
+                <div className="bg-blue-600 rounded-2xl p-6 text-white relative overflow-hidden">
                   <div className="relative">
                     <div className="flex items-center gap-2 mb-3">
                       <div className="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
@@ -1160,7 +1160,7 @@ export default function MarketplaceDetailPage() {
               </button>
               {["funded", "settled"].includes(detail.listing_status) && (
                 <button onClick={downloadSmartContract} disabled={contractLoading}
-                  className="w-full inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 rounded-xl text-xs font-semibold text-indigo-700 hover:from-indigo-100 hover:to-purple-100 transition-all disabled:opacity-60">
+                  className="w-full inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-50 border border-indigo-200 rounded-xl text-xs font-semibold text-indigo-700 hover:from-indigo-100 hover:to-purple-100 transition-all disabled:opacity-60">
                   {contractLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4 text-indigo-600" />}
                   Smart Contract PDF
                 </button>
@@ -1349,7 +1349,7 @@ export default function MarketplaceDetailPage() {
             <div className="p-5 border-b border-gray-100 flex-shrink-0">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-purple-200">
+                  <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg ">
                     <Bot className="w-6 h-6 text-white" />
                   </div>
                   <div>
@@ -1413,7 +1413,7 @@ export default function MarketplaceDetailPage() {
                     <div className="flex items-end gap-2">
                       {msg.sender !== "lender" && (
                         <div className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 ${
-                          msg.sender === "ai_agent" ? "bg-gradient-to-br from-violet-500 to-purple-600" : "bg-gray-300"
+                          msg.sender === "ai_agent" ? "bg-blue-600" : "bg-gray-300"
                         }`}>
                           {msg.sender === "ai_agent" ? <Bot className="w-4 h-4 text-white" /> : <Info className="w-4 h-4 text-gray-500" />}
                         </div>
@@ -1510,7 +1510,7 @@ export default function MarketplaceDetailPage() {
                   <button
                     onClick={sendOffer}
                     disabled={sendingOffer || offerForm.rate <= 0 || offerForm.amount <= 0}
-                    className="px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl text-sm font-bold hover:shadow-lg hover:shadow-indigo-200 disabled:opacity-50 inline-flex items-center gap-2 transition-all active:scale-[0.98]"
+                    className="px-5 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-bold hover:shadow-lg disabled:opacity-50 inline-flex items-center gap-2 transition-all active:scale-[0.98]"
                   >
                     {sendingOffer ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
                     Send Offer

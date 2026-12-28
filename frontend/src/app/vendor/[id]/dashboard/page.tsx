@@ -138,7 +138,7 @@ export default function VendorDashboard() {
   }, [vendorId]);
 
   if (loading) return (
-    <div className="min-h-screen bg-[#f8f9fc] flex items-center justify-center">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="text-center">
         <div className="relative inline-block">
           <div className="w-16 h-16 border-4 border-indigo-100 rounded-full" />
@@ -150,7 +150,7 @@ export default function VendorDashboard() {
   );
 
   if (!data) return (
-    <div className="min-h-screen bg-[#f8f9fc] flex items-center justify-center">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="text-center max-w-sm">
         <div className="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
           <AlertCircle className="w-8 h-8 text-red-400" />
@@ -179,38 +179,14 @@ export default function VendorDashboard() {
 
   return (
     <ProtectedRoute>
-    <div className="min-h-screen bg-[#f8f9fc]">
+    <div className="min-h-screen bg-gray-50">
       {/* ─── Sticky Header ─── */}
-      <header className="bg-white/80 backdrop-blur-xl border-b border-gray-100 sticky top-0 z-50">
+      <header className="bg-white/80 backdrop-blur-xl border-b border-gray-100 contextBar">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 bg-gradient-to-br from-indigo-600 to-violet-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200">
-              <FileText className="w-4 h-4 text-white" />
-            </div>
-            <span className="text-lg font-bold text-gray-900">Invo<span className="text-indigo-600">X</span></span>
-          </Link>
-          <nav className="hidden sm:flex items-center gap-1">
-            {[
-              { label: "Dashboard", href: `/vendor/${vendorId}/dashboard`, active: true },
-              { label: "Invoices", href: `/vendor/${vendorId}/invoices` },
-              { label: "Repayments", href: `/vendor/${vendorId}/repayments` },
-              { label: "Messages", href: "/chat" },
-              { label: "Marketplace", href: "/marketplace" },
-              { label: "Profile", href: `/vendor/${vendorId}` },
-            ].map((nav) => (
-              <Link key={nav.label} href={nav.href}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                  nav.active
-                    ? "bg-indigo-50 text-indigo-700"
-                    : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
-                }`}>
-                {nav.label}
-              </Link>
-            ))}
-          </nav>
+          <strong className="sectionLabel">Business overview</strong>
           <div className="flex items-center gap-3">
             <div className="relative">
-              <button onClick={() => setShowNotifs(!showNotifs)} className="relative p-2 hover:bg-gray-50 rounded-xl transition-colors">
+              <button aria-label="Notifications" onClick={() => setShowNotifs(!showNotifs)} className="relative p-2 hover:bg-gray-50 rounded-xl transition-colors">
                 <Bell className="w-5 h-5 text-gray-400" />
                 {unread > 0 && (
                   <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white rounded-full text-[9px] flex items-center justify-center font-bold">{unread}</span>
@@ -224,7 +200,7 @@ export default function VendorDashboard() {
                   </div>
                   <div className="max-h-80 overflow-y-auto">
                     {notifs.length > 0 ? notifs.slice(0, 8).map((n) => (
-                      <div key={n.id} className={`px-4 py-3 border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors ${!n.is_read ? "bg-indigo-50/40" : ""}`}>
+                      <div key={n.id} className={`px-4 py-3 border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors ${!n.is_read ? "bg-indigo-50" : ""}`}>
                         <div className="flex items-start gap-2">
                           <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${n.is_read ? "bg-gray-300" : "bg-indigo-500"}`} />
                           <div className="min-w-0">
@@ -244,7 +220,7 @@ export default function VendorDashboard() {
                 </div>
               )}
             </div>
-            <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
+            <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
               <span className="text-white text-xs font-bold">{data.vendor.name.charAt(0)}</span>
             </div>
           </div>
@@ -253,15 +229,13 @@ export default function VendorDashboard() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
         {/* ─── Hero Welcome ─── */}
-        <div className="relative bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 rounded-2xl p-6 text-white overflow-hidden">
-          {/* Pattern overlay */}
-          <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")" }} />
+        <div className="overviewHero">
           <div className="relative z-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <p className="text-indigo-200 text-sm mb-1">{greeting()}</p>
+                <p className="text-white/85 text-sm mb-1">{greeting()}</p>
                 <h1 className="text-2xl sm:text-3xl font-bold">{data.vendor.name}</h1>
-                <p className="text-indigo-200 text-sm mt-1">{data.vendor.business_name}</p>
+                <p className="text-white/85 text-sm mt-1">{data.vendor.business_name}</p>
                 <div className="flex items-center gap-3 mt-4">
                   <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-semibold backdrop-blur-sm ${
                     data.vendor.profile_status === "verified"
@@ -273,7 +247,7 @@ export default function VendorDashboard() {
                   </span>
                 </div>
               </div>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <Link href={`/vendor/${vendorId}/invoices/create`}
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-indigo-700 rounded-xl text-xs font-semibold hover:bg-indigo-50 transition-all active:scale-[0.98] shadow-lg">
                   <Plus className="w-4 h-4" /> Create Invoice
@@ -288,22 +262,22 @@ export default function VendorDashboard() {
             {/* Hero stats row */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
               <div className="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-4">
-                <p className="text-indigo-200 text-[11px] uppercase tracking-wider font-medium mb-1">Total Invoices</p>
+                <p className="text-white/85 text-[11px] uppercase tracking-wider font-medium mb-1">Total Invoices</p>
                 <p className="text-2xl font-bold">{data.invoices.total}</p>
                 <p className="text-indigo-300 text-[10px] mt-0.5">₹{data.invoices.total_value.toLocaleString("en-IN")} value</p>
               </div>
               <div className="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-4">
-                <p className="text-indigo-200 text-[11px] uppercase tracking-wider font-medium mb-1">Total Funded</p>
+                <p className="text-white/85 text-[11px] uppercase tracking-wider font-medium mb-1">Total Funded</p>
                 <p className="text-2xl font-bold">₹{(data.marketplace.total_funded / 1000).toFixed(0)}K</p>
                 <p className="text-indigo-300 text-[10px] mt-0.5">{data.marketplace.funded_count} deals</p>
               </div>
               <div className="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-4">
-                <p className="text-indigo-200 text-[11px] uppercase tracking-wider font-medium mb-1">Marketplace</p>
+                <p className="text-white/85 text-[11px] uppercase tracking-wider font-medium mb-1">Marketplace</p>
                 <p className="text-2xl font-bold">{data.marketplace.total_listings}</p>
                 <p className="text-indigo-300 text-[10px] mt-0.5">{data.marketplace.open} open listings</p>
               </div>
               <div className="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-4">
-                <p className="text-indigo-200 text-[11px] uppercase tracking-wider font-medium mb-1">Repayments</p>
+                <p className="text-white/85 text-[11px] uppercase tracking-wider font-medium mb-1">Repayments</p>
                 <p className="text-2xl font-bold">₹{(data.repayment.paid_amount / 1000).toFixed(0)}K</p>
                 <p className="text-indigo-300 text-[10px] mt-0.5">₹{(data.repayment.pending_amount / 1000).toFixed(0)}K pending</p>
               </div>
@@ -362,7 +336,7 @@ export default function VendorDashboard() {
         </div>
 
         {/* ─── Charts Row ─── */}
-        <div className="grid lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Monthly Trend — 2/3 */}
           <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 p-6">
             <div className="flex items-center justify-between mb-5">

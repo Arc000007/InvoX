@@ -155,7 +155,7 @@ export default function ChatPage() {
   };
 
   if (loading) return (
-    <div className="min-h-screen bg-[#f8f9fc] flex items-center justify-center">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="text-center">
         <Loader2 className="w-8 h-8 animate-spin text-indigo-600 mx-auto" />
         <p className="text-sm text-gray-500 mt-3">Loading messages...</p>
@@ -165,18 +165,13 @@ export default function ChatPage() {
 
   return (
     <ProtectedRoute>
-    <div className="h-screen flex flex-col bg-[#f8f9fc]">
+    <div className="h-[calc(100dvh-60px)] flex flex-col bg-gray-50">
       {/* Header */}
-      <header className="bg-white/80 backdrop-blur-xl border-b border-gray-100 sticky top-0 z-50">
+      <header className="bg-white/80 backdrop-blur-xl border-b border-gray-100 contextBar">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-14">
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="w-7 h-7 bg-gradient-to-br from-indigo-600 to-violet-600 rounded-lg flex items-center justify-center">
-                <FileText className="w-3.5 h-3.5 text-white" />
-              </div>
-              <span className="text-lg font-bold text-gray-900">Invo<span className="text-indigo-600">X</span></span>
-            </Link>
-            <span className="text-gray-300">|</span>
+
+
             <div className="flex items-center gap-1.5">
               <MessageSquare className="w-4 h-4 text-indigo-600" />
               <span className="text-sm font-semibold text-gray-900">Messages</span>
@@ -238,7 +233,7 @@ export default function ChatPage() {
                   <div className="flex items-start gap-3">
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
                       conv.other_user_role === "lender"
-                        ? "bg-gradient-to-br from-purple-500 to-indigo-600"
+                        ? "bg-blue-600"
                         : "bg-gradient-to-br from-emerald-500 to-teal-600"
                     }`}>
                       <span className="text-white text-sm font-bold">{conv.other_user_name.charAt(0)}</span>
@@ -271,7 +266,7 @@ export default function ChatPage() {
             /* Empty state */
             <div className="flex-1 flex items-center justify-center">
               <div className="text-center">
-                <div className="w-20 h-20 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-3xl flex items-center justify-center mx-auto mb-4">
+                <div className="w-20 h-20 bg-indigo-50 rounded-3xl flex items-center justify-center mx-auto mb-4">
                   <MessageSquare className="w-9 h-9 text-indigo-400" />
                 </div>
                 <h3 className="text-lg font-semibold text-gray-700 mb-1">Select a conversation</h3>
@@ -290,7 +285,7 @@ export default function ChatPage() {
                 </button>
                 <div className={`w-9 h-9 rounded-full flex items-center justify-center ${
                   activeConv.other_user_role === "lender"
-                    ? "bg-gradient-to-br from-purple-500 to-indigo-600"
+                    ? "bg-blue-600"
                     : "bg-gradient-to-br from-emerald-500 to-teal-600"
                 }`}>
                   <span className="text-white text-sm font-bold">{activeConv.other_user_name.charAt(0)}</span>
@@ -432,11 +427,11 @@ export default function ChatPage() {
                   <button
                     key={user.id}
                     onClick={() => startNewConversation(user)}
-                    className="w-full p-3 text-left rounded-xl border border-gray-100 hover:border-indigo-200 hover:bg-indigo-50/50 transition-colors flex items-center gap-3"
+                    className="w-full p-3 text-left rounded-xl border border-gray-100 hover:border-indigo-200 hover:bg-indigo-50 transition-colors flex items-center gap-3"
                   >
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
                       user.role === "lender"
-                        ? "bg-gradient-to-br from-purple-500 to-indigo-600"
+                        ? "bg-blue-600"
                         : "bg-gradient-to-br from-emerald-500 to-teal-600"
                     }`}>
                       <span className="text-white text-sm font-bold">{user.name.charAt(0)}</span>

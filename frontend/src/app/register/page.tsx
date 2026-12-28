@@ -68,7 +68,7 @@ export default function RegisterPage() {
 
   const allRegDocsUploaded = regDocs.aadhaar_card.uploaded && regDocs.pan_card.uploaded && regDocs.gst_certificate.uploaded;
 
-  // Listen for verification result from the govt portal tab
+  // Listen for verification result from the verification tab tab
   const handleMessage = useCallback((event: MessageEvent) => {
     if (event.origin !== window.location.origin) return;
     if (event.data?.type === "INVOX_VERIFICATION_RESULT") {
@@ -150,7 +150,7 @@ export default function RegisterPage() {
 
     setVerifying(true);
 
-    // Always open the govt portal — backend will validate and show verified/not verified
+    // Always open the verification tab — backend will validate and show verified/not verified
     const params = new URLSearchParams({
       pan: form.pan_number.toUpperCase(),
       aadhaar: form.aadhaar_number,
@@ -225,17 +225,12 @@ export default function RegisterPage() {
   const isVendorFailed = verificationResult?.overall_status === "not_verified";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <div className="w-full max-w-lg">
         {/* Logo */}
         <div className="text-center mb-6">
-          <Link href="/" className="inline-flex items-center gap-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-xl flex items-center justify-center">
-              <FileText className="w-5 h-5 text-white" />
-            </div>
-            <span className="text-2xl font-bold text-gray-900">Invo<span className="text-blue-600">X</span></span>
-          </Link>
-          <p className="text-gray-500 text-sm mt-2">Create your InvoX account</p>
+
+          <h1>Create your account</h1>
         </div>
 
         <div className="bg-white rounded-2xl border shadow-sm p-8">
@@ -450,7 +445,7 @@ export default function RegisterPage() {
                   )}
                 </div>
                 <p className="text-[11px] text-gray-500 -mt-1 mb-2">
-                  Enter your PAN, Aadhaar & GSTIN details, then click &quot;Verify All Details&quot; to validate against government databases
+                  Enter your PAN, Aadhaar & GSTIN details, then click &quot;Verify All Details&quot; to review the details in InvoX
                 </p>
 
                 <div className="grid sm:grid-cols-3 gap-3">
@@ -532,11 +527,11 @@ export default function RegisterPage() {
                       ? "bg-green-100 border-green-400 text-green-700 cursor-default"
                       : isVendorFailed
                       ? "bg-gradient-to-r from-orange-500 to-red-500 border-transparent text-white hover:from-orange-600 hover:to-red-600 shadow-lg shadow-orange-200"
-                      : "bg-gradient-to-r from-[#FF9933] via-white to-[#138808] border-[#06038D] text-[#06038D] hover:shadow-lg hover:shadow-blue-200"
+                      : "bg-blue-600 border-transparent text-white"
                   }`}
                 >
                   {verifying ? (
-                    <><Loader2 className="w-4 h-4 animate-spin" /> Verifying in Govt Portal...</>
+                    <><Loader2 className="w-4 h-4 animate-spin" /> Verifying in InvoX...</>
                   ) : isVendorVerified ? (
                     <><CheckCircle2 className="w-4 h-4" /> Documents Verified ✓</>
                   ) : isVendorFailed ? (
@@ -633,7 +628,7 @@ export default function RegisterPage() {
             <button type="submit" disabled={loading || (form.role === "vendor" && (!isVendorVerified || !allRegDocsUploaded)) || (form.role === "lender" && !lenderVerified)}
               className={`w-full py-3 text-white rounded-xl text-sm font-semibold disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all ${
                 form.role === "vendor"
-                  ? "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                  ? "bg-blue-600 hover:from-blue-700 hover:to-indigo-700"
                   : "bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
               }`}>
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}

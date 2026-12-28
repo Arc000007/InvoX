@@ -37,7 +37,7 @@ export function ListingLanguage({ listing }: { listing: Listing }) {
   }
 
   return (
-    <section className="mb-6 rounded-2xl border border-indigo-200 bg-[#edf4e6] p-6 text-sm text-gray-900">
+    <section className="mb-6 rounded-2xl border border-indigo-200 bg-blue-50 p-6 text-sm text-gray-900">
       <h2 className="text-xl font-semibold">Financing terms in your language</h2>
       <p className="mt-1 text-xs text-gray-500">Sarvam uses only the amount, rate and term. Without a key, read local examples in Hindi, Marathi, Tamil or English.</p>
       <fieldset disabled={busy} className="my-3 flex flex-wrap items-center gap-3 disabled:opacity-60">

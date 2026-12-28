@@ -13,6 +13,8 @@ import api from "@/lib/api";
 import { VerificationCheck } from "@/lib/types";
 
 const CHECK_LABELS: Record<string, string> = {
+  udyam_msme: "Udyam registration",
+  address: "Business address",
   gstin: "GST Registration (GSTIN)",
   pan: "PAN Card Verification",
   aadhaar: "Aadhaar Verification",
@@ -83,17 +85,10 @@ export default function VendorVerifyPage() {
   return (
     <ProtectedRoute>
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
+      <header className="bg-white border-b border-gray-200 contextBar">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-lg flex items-center justify-center">
-                <FileText className="w-5 h-5 text-white" />
-              </div>
-              <span className="text-xl font-bold text-gray-900">
-                Invo<span className="text-blue-600">X</span>
-              </span>
-            </Link>
+            <strong className="sectionLabel">Verification</strong>
             <Link href={`/vendor/${vendorId}`} className="text-sm text-gray-600 hover:text-gray-900 flex items-center gap-1">
               <ArrowLeft className="w-4 h-4" /> Vendor Profile
             </Link>
@@ -109,7 +104,7 @@ export default function VendorVerifyPage() {
               <Shield className="w-6 h-6 text-blue-600" /> Vendor Verification
             </h1>
             <p className="text-sm text-gray-500 mt-1">
-              Automated checks to verify vendor genuineness for lender confidence
+              Review business identity, account and registration checks.
             </p>
           </div>
           <button

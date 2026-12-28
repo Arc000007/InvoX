@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Languages, Mic, Volume2, ArrowUpRight, MapPin } from "lucide-react";
 import { toast } from "sonner";
-import Brand from "@/components/Brand";
 import api from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
@@ -17,14 +16,10 @@ const examples = [
 ];
 
 export default function Home() {
-  const { user, login, logout, isLoading } = useAuth();
+  const { user, login, isLoading } = useAuth();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [sample, setSample] = useState(examples[0]);
-  const dashboard = user?.role === "admin" ? "/admin/dashboard" :
-    user?.vendor_id ? `/vendor/${user.vendor_id}/dashboard` :
-    user?.lender_id ? `/lender/${user.lender_id}/dashboard` : "/marketplace";
-
   async function demo() {
     if (user) return router.push("/marketplace");
     setBusy(true);
@@ -43,14 +38,6 @@ export default function Home() {
   }
 
   return <main className="studio">
-    <header className="wrap flex items-center justify-between py-6">
-      <Brand />
-      <nav className="flex gap-5 items-center text-sm font-medium">
-        <a href="#guide" className="hidden sm:block">How it works</a>
-        {user ? <button onClick={logout}>Sign out</button> : <Link href="/login">Sign in</Link>}
-        <Link href={user ? dashboard : "/register"} className="outlineLink">{user ? "Dashboard" : "Register"} <ArrowUpRight size={15}/></Link>
-      </nav>
-    </header>
     <section className="wrap pitch">
       <div>
         <p className="eyebrow"><span className="seedDot"/> Invoice financing for Indian MSMEs</p>
@@ -60,7 +47,7 @@ export default function Home() {
           <button disabled={busy || isLoading} onClick={demo} className="primary">{busy ? "Opening…" : user ? "Open marketplace" : "Try lender demo"} <ArrowRight size={18}/></button>
           <Link href="/register" className="text-sm font-semibold underline underline-offset-5">List an invoice</Link>
         </div>
-        <p className="text-xs mt-4 text-[#546b63]">Demo accounts use sample data. No money changes hands.</p>
+        <p className="text-xs mt-4 text-gray-500">Demo accounts use sample data. No money changes hands.</p>
       </div>
       <div className="print">
         <div className="paper">
@@ -70,7 +57,7 @@ export default function Home() {
           <h2 className="mt-5 text-2xl font-semibold tracking-tight">Sahyadri Tools</h2>
           <dl className="flex justify-between gap-2 my-5">
             {[["Requested", "₹2,50,000"], ["Max. annual rate", "12%"], ["Term", "90 days"]].map(([label, value]) =>
-              <div key={label}><dt className="text-xs text-[#526760]">{label}</dt><dd className="font-semibold mt-1 sm:text-xl">{value}</dd></div>)}
+              <div key={label}><dt className="text-xs text-gray-500">{label}</dt><dd className="font-semibold mt-1 sm:text-xl">{value}</dd></div>)}
           </dl>
           <div className="perforation"/>
           <div className="flex gap-1 flex-wrap my-5" aria-label="Sample language">
@@ -78,7 +65,7 @@ export default function Home() {
           </div>
           <p className="min-h-24 text-lg leading-8" lang={sample[1]} aria-live="polite">{sample[2]}</p>
         </div>
-        <p className="mt-5 text-center text-xs text-white/85">Interactive example · No API key required</p>
+        <p className="mt-5 text-center text-xs text-gray-600">Interactive example · No API key required</p>
       </div>
     </section>
     <section className="wrap guide" id="guide">

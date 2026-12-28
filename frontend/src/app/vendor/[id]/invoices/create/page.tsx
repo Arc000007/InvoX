@@ -152,14 +152,9 @@ export default function CreateInvoicePage() {
   return (
     <ProtectedRoute>
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b sticky top-0 z-50">
+      <header className="bg-white border-b contextBar">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-14">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-lg flex items-center justify-center">
-              <FileText className="w-4 h-4 text-white" />
-            </div>
-            <span className="text-lg font-bold text-gray-900">Invo<span className="text-blue-600">X</span></span>
-          </Link>
+          <strong className="sectionLabel">New invoice</strong>
           <Link href={`/vendor/${vendorId}/invoices`} className="text-sm text-gray-600 hover:text-gray-900 flex items-center gap-1">
             <ArrowLeft className="w-4 h-4" /> Invoices
           </Link>
@@ -168,8 +163,8 @@ export default function CreateInvoicePage() {
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-6">
-          <h1 className="text-xl font-bold text-gray-900">Upload Invoice for OCR</h1>
-          <p className="text-sm text-gray-500 mt-1">Upload a photo or scan of your invoice. Our AI will automatically extract all details using OCR.</p>
+          <h1 className="text-xl font-bold text-gray-900">Upload an invoice</h1>
+          <p className="text-sm text-gray-500 mt-1">Choose a clear photo or PDF. Review the extracted details before saving.</p>
         </div>
 
         {/* OCR Info Banner */}
@@ -193,8 +188,8 @@ export default function CreateInvoicePage() {
                 dragActive
                   ? "border-blue-500 bg-blue-50"
                   : file
-                  ? "border-green-300 bg-green-50/50"
-                  : "border-gray-200 hover:border-blue-300 hover:bg-blue-50/30"
+                  ? "border-green-300 bg-green-50"
+                  : "border-gray-200 hover:border-blue-300 hover:bg-blue-50"
               }`}
             >
               <input
@@ -243,7 +238,7 @@ export default function CreateInvoicePage() {
             {file && (
               <div className="mt-6 flex justify-center">
                 <button onClick={uploadInvoice}
-                  className="inline-flex items-center gap-2 px-8 py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200">
+                  className="inline-flex items-center gap-2 px-8 py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors shadow-lg ">
                   <Upload className="w-5 h-5" /> Upload & Start OCR
                 </button>
               </div>
@@ -292,7 +287,7 @@ export default function CreateInvoicePage() {
             </div>
 
             {/* Extracted summary */}
-            <div className="bg-green-50/50 rounded-xl border border-green-100 p-5 mb-6">
+            <div className="bg-green-50 rounded-xl border border-green-100 p-5 mb-6">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                 <div>
                   <p className="text-xs text-gray-400 uppercase font-medium">Invoice #</p>

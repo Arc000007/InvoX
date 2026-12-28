@@ -161,19 +161,12 @@ export default function KYCPage() {
 
   return (
     <ProtectedRoute>
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/20 to-indigo-50/30">
+    <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+      <header className="bg-white border-b border-gray-200 contextBar shadow-sm">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-lg flex items-center justify-center">
-                <FileText className="w-5 h-5 text-white" />
-              </div>
-              <span className="text-xl font-bold text-gray-900">
-                Invo<span className="text-blue-600">X</span>
-              </span>
-            </Link>
+            <strong className="sectionLabel">Identity</strong>
             <Link href={dashboardLink} className="text-sm text-gray-600 hover:text-gray-900 flex items-center gap-1">
               <ArrowLeft className="w-4 h-4" /> Dashboard
             </Link>
@@ -188,7 +181,7 @@ export default function KYCPage() {
             <Fingerprint className="w-7 h-7 text-blue-600" /> KYC Verification
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Smart identity verification — enter your name &amp; PAN, we auto-extract everything from government databases
+            Check your identity details before submitting them for review.
           </p>
         </div>
 
@@ -236,13 +229,12 @@ export default function KYCPage() {
                 )}
 
                 <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                  <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-5 text-white">
+                  <div className="bg-blue-600 px-6 py-5 text-white">
                     <h2 className="text-lg font-bold flex items-center gap-2">
                       <Search className="w-5 h-5" /> Identity Lookup
                     </h2>
                     <p className="text-blue-100 text-sm mt-1">
-                      Just enter your full name and PAN number. Our system will automatically extract
-                      all your details from government databases (UIDAI, NSDL, CIBIL, GST Network).
+                      Use a sample name and PAN to explore this demo.
                     </p>
                   </div>
 
@@ -285,13 +277,13 @@ export default function KYCPage() {
                     <button
                       onClick={handleLookup}
                       disabled={lookingUp}
-                      className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl text-sm font-semibold
-                        hover:shadow-lg hover:shadow-blue-200 disabled:opacity-60 inline-flex items-center justify-center gap-2
+                      className="w-full py-3.5 bg-blue-600 text-white rounded-xl text-sm font-semibold
+                        hover:shadow-lg disabled:opacity-60 inline-flex items-center justify-center gap-2
                         transition-all active:scale-[0.98]"
                     >
                       {lookingUp ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin" /> Searching Government Databases...
+                          <Loader2 className="w-4 h-4 animate-spin" /> Looking up details…
                         </>
                       ) : (
                         <>
@@ -308,10 +300,8 @@ export default function KYCPage() {
                       <div className="text-xs text-indigo-700">
                         <p className="font-semibold mb-1">What happens when you click &quot;Fetch My Details&quot;?</p>
                         <ul className="space-y-0.5 text-indigo-600">
-                          <li>• Your name &amp; PAN are searched across UIDAI, NSDL &amp; CIBIL databases</li>
-                          <li>• All linked information (Aadhaar, Address, Bank, GST) is auto-extracted</li>
-                          <li>• You review the extracted data before final verification</li>
-                          <li>• No manual form filling required — everything is automatic</li>
+                          <li>InvoX looks for a matching record.</li>
+                          <li>Review the details before you confirm.</li>
                         </ul>
                       </div>
                     </div>
@@ -330,7 +320,7 @@ export default function KYCPage() {
                     <div>
                       <p className="font-semibold text-green-700">Records Found Successfully</p>
                       <p className="text-sm text-green-600 mt-0.5">
-                        Data extracted from {sources.length} government sources. Review below and click Verify.
+                        Review the returned details before choosing Verify.
                       </p>
                     </div>
                   </div>
@@ -492,9 +482,9 @@ export default function KYCPage() {
                     <div className="grid gap-2">
                       {checks.map((check, idx) => (
                         <div key={idx} className={`rounded-xl border p-4 ${
-                          check.status === "passed" ? "bg-green-50/70 border-green-200" :
-                          check.status === "failed" ? "bg-red-50/70 border-red-200" :
-                          "bg-yellow-50/70 border-yellow-200"
+                          check.status === "passed" ? "bg-green-50 border-green-200" :
+                          check.status === "failed" ? "bg-red-50 border-red-200" :
+                          "bg-yellow-50 border-yellow-200"
                         }`}>
                           <div className="flex items-center justify-between mb-1">
                             <div className="flex items-center gap-2">

@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /vendor/
+Disallow: /lender/
+Disallow: /chat
+Disallow: /kyc
+Disallow: /verify-

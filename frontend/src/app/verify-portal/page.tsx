@@ -3,12 +3,6 @@
 import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 
-/* ═══════════════════════════════════════════════════════════════════
-   Government of India — Unified Document Verification Portal
-   Styled to look like an official Indian government website
-   (DigiLocker / UIDAI / GST Portal aesthetic)
-   ═══════════════════════════════════════════════════════════════════ */
-
 interface DocumentCheck {
   document_type: string;
   status: "verified" | "not_verified" | "format_error";
@@ -27,9 +21,7 @@ interface VerificationResult {
 }
 
 export default function VerifyPortalPage() {
-  const [stage, setStage] = useState<"loading" | "verifying" | "result">("loading");
-  const [progress, setProgress] = useState(0);
-  const [currentStep, setCurrentStep] = useState("");
+  const [stage, setStage] = useState<"loading" | "verifying" | "result" | "start">("loading");
   const [result, setResult] = useState<VerificationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pan, setPan] = useState("");
@@ -38,25 +30,6 @@ export default function VerifyPortalPage() {
 
   const runVerification = useCallback(async (panNum: string, aadhaarNum: string, gstinNum: string) => {
     setStage("verifying");
-    setProgress(0);
-
-    // Simulated step-by-step verification progress
-    const steps = [
-      { label: "Connecting to Central Board of Indirect Taxes & Customs...", pct: 10 },
-      { label: "Querying GST Network for GSTIN validation...", pct: 25 },
-      { label: "Connecting to Income Tax Department servers...", pct: 40 },
-      { label: "Verifying PAN with NSDL database...", pct: 55 },
-      { label: "Connecting to UIDAI Aadhaar Verification Service...", pct: 70 },
-      { label: "Running cross-verification checks...", pct: 85 },
-      { label: "Generating verification certificate...", pct: 95 },
-    ];
-
-    for (const step of steps) {
-      setCurrentStep(step.label);
-      setProgress(step.pct);
-      await new Promise((r) => setTimeout(r, 600 + Math.random() * 400));
-    }
-
     try {
       const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
       const res = await axios.post(`${API_URL}/auth/verify-documents`, {
@@ -65,9 +38,6 @@ export default function VerifyPortalPage() {
         gstin: gstinNum,
       });
 
-      setProgress(100);
-      setCurrentStep("Verification complete.");
-      await new Promise((r) => setTimeout(r, 500));
       setResult(res.data);
       setStage("result");
 
@@ -82,7 +52,7 @@ export default function VerifyPortalPage() {
       setError(
         axios.isAxiosError(err)
           ? err.response?.data?.detail || "Verification service unavailable"
-          : "Connection to government servers failed"
+          : "The verification service is unavailable."
       );
       setStage("result");
     }
@@ -101,105 +71,23 @@ export default function VerifyPortalPage() {
       setGstin(gstinParam);
       runVerification(panParam, aadhaarParam, gstinParam);
     } else {
-      setError("No verification data found. Please initiate verification from the registration page.");
-      setStage("result");
+      setStage("start");
     }
   }, [runVerification]);
 
   const maskedAadhaar = aadhaar ? `XXXX XXXX ${aadhaar.slice(-4)}` : "";
 
   return (
-    <div className="min-h-screen bg-[#f7f7f7]" style={{ fontFamily: "'Noto Sans', 'Segoe UI', Arial, sans-serif" }}>
-      {/* ── Government Header Bar ── */}
-      <div className="bg-gradient-to-b from-[#06038D] to-[#1a1a8e] text-white">
-        {/* Tricolor stripe */}
-        <div className="flex h-1">
-          <div className="flex-1 bg-[#FF9933]" />
-          <div className="flex-1 bg-white" />
-          <div className="flex-1 bg-[#138808]" />
-        </div>
-
-        <div className="max-w-6xl mx-auto px-4 py-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              {/* Ashoka Chakra / Emblem */}
-              <div className="w-14 h-14 rounded-full bg-white/10 border-2 border-white/30 flex items-center justify-center flex-shrink-0">
-                <svg viewBox="0 0 100 100" className="w-10 h-10">
-                  <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.8)" strokeWidth="2" />
-                  <circle cx="50" cy="50" r="8" fill="rgba(255,255,255,0.9)" />
-                  {/* Spokes of Ashoka Chakra */}
-                  {Array.from({ length: 24 }).map((_, i) => {
-                    const angle = (i * 15 * Math.PI) / 180;
-                    const x1 = 50 + 12 * Math.cos(angle);
-                    const y1 = 50 + 12 * Math.sin(angle);
-                    const x2 = 50 + 40 * Math.cos(angle);
-                    const y2 = 50 + 40 * Math.sin(angle);
-                    return (
-                      <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="rgba(255,255,255,0.6)" strokeWidth="1" />
-                    );
-                  })}
-                </svg>
-              </div>
-              <div>
-                <h1 className="text-lg font-bold tracking-wide">
-                  भारत सरकार | Government of India
-                </h1>
-                <p className="text-blue-200 text-xs mt-0.5">
-                  Ministry of Corporate Affairs — Unified Document Verification Service
-                </p>
-              </div>
-            </div>
-            <div className="hidden md:flex items-center gap-3 text-xs text-blue-200">
-              <span>DigiLocker Integrated</span>
-              <span className="text-blue-400">|</span>
-              <span>NIC Certified</span>
-              <span className="text-blue-400">|</span>
-              <span>ISO 27001</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Sub header */}
-        <div className="bg-[#04026b] border-t border-blue-700">
-          <div className="max-w-6xl mx-auto px-4 py-2 flex items-center justify-between text-xs">
-            <div className="flex items-center gap-4 text-blue-300">
-              <span>🔒 Secure Connection (SSL/TLS)</span>
-              <span>gov.in verified</span>
-            </div>
-            <div className="text-blue-300">
-              Portal Version 4.2.1 | Last Updated: Jan 2026
-            </div>
-          </div>
-        </div>
+    <main className="max-w-4xl mx-auto px-5 py-12 space-y-6">
+      <div>
+        <p className="eyebrow text-blue-600 mb-2">Business registration</p>
+        <h1>Document review</h1>
+        <p className="text-gray-500 mt-2">InvoX checks your registration details. This demo does not issue an official certificate.</p>
       </div>
-
-      {/* ── Page Title Banner ── */}
-      <div className="bg-gradient-to-r from-[#FF9933] via-[#ffb366] to-[#FF9933]">
-        <div className="max-w-6xl mx-auto px-4 py-4">
-          <h2 className="text-lg font-bold text-white drop-shadow-sm">
-            Unified Business Document Verification Portal
-          </h2>
-          <p className="text-white/80 text-sm mt-0.5">
-            GST Network • Income Tax Department • UIDAI Aadhaar • MCA
-          </p>
-        </div>
-      </div>
-
-      {/* ── Main Content ── */}
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        {/* Breadcrumb */}
-        <div className="text-xs text-gray-500 mb-4 flex items-center gap-1">
-          <span>Home</span>
-          <span>›</span>
-          <span>Services</span>
-          <span>›</span>
-          <span className="text-[#06038D] font-medium">Business Verification</span>
-        </div>
-
         {/* Document Details Card */}
         {(pan || aadhaar || gstin) && (
           <div className="bg-white rounded-lg border border-gray-200 shadow-sm mb-6">
-            <div className="bg-[#06038D] text-white px-5 py-3 rounded-t-lg flex items-center gap-2">
+            <div className="bg-blue-600 text-white px-5 py-3 rounded-t-lg flex items-center gap-2">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
                 <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clipRule="evenodd" />
@@ -226,104 +114,14 @@ export default function VerifyPortalPage() {
           </div>
         )}
 
-        {/* ── Verification Progress ── */}
-        {stage === "verifying" && (
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
-            <div className="bg-[#06038D] text-white px-5 py-3 flex items-center gap-2">
-              <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-              </svg>
-              <span className="font-semibold text-sm">Verification In Progress</span>
-            </div>
-            <div className="p-8">
-              {/* Progress bar */}
-              <div className="mb-6">
-                <div className="flex justify-between text-xs text-gray-500 mb-2">
-                  <span>Processing...</span>
-                  <span className="font-semibold text-[#06038D]">{progress}%</span>
-                </div>
-                <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden border border-gray-200">
-                  <div
-                    className="h-full rounded-full transition-all duration-500 ease-out"
-                    style={{
-                      width: `${progress}%`,
-                      background: "linear-gradient(90deg, #FF9933, #06038D, #138808)",
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Current step */}
-              <div className="flex items-center gap-3 bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <div className="w-8 h-8 rounded-full bg-[#06038D] flex items-center justify-center flex-shrink-0">
-                  <svg className="w-4 h-4 text-white animate-pulse" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
-                  </svg>
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-[#06038D]">{currentStep}</p>
-                  <p className="text-xs text-gray-500 mt-0.5">Please wait while we verify your documents with government databases</p>
-                </div>
-              </div>
-
-              {/* Step indicators */}
-              <div className="mt-6 grid grid-cols-4 gap-2">
-                {["GST Network", "Income Tax", "UIDAI", "Cross-Check"].map((label, i) => {
-                  const stepPcts = [25, 55, 70, 95];
-                  const done = progress >= stepPcts[i];
-                  const active = progress >= (stepPcts[i - 1] || 0) && progress < stepPcts[i];
-                  return (
-                    <div
-                      key={label}
-                      className={`text-center p-3 rounded-lg border ${
-                        done
-                          ? "bg-green-50 border-green-200"
-                          : active
-                          ? "bg-yellow-50 border-yellow-300 animate-pulse"
-                          : "bg-gray-50 border-gray-200"
-                      }`}
-                    >
-                      <div className={`w-8 h-8 rounded-full mx-auto mb-1.5 flex items-center justify-center ${
-                        done ? "bg-green-500" : active ? "bg-yellow-400" : "bg-gray-300"
-                      }`}>
-                        {done ? (
-                          <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                          </svg>
-                        ) : active ? (
-                          <svg className="w-4 h-4 text-white animate-spin" fill="none" viewBox="0 0 24 24">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                          </svg>
-                        ) : (
-                          <span className="text-white text-xs font-bold">{i + 1}</span>
-                        )}
-                      </div>
-                      <p className={`text-[11px] font-medium ${done ? "text-green-700" : active ? "text-yellow-700" : "text-gray-400"}`}>
-                        {label}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
+        {stage === "start" && (
+          <section className="bg-white rounded-2xl p-8 space-y-4">
+            <h2 className="text-xl font-semibold">Start with your business details</h2>
+            <p className="text-gray-500">Choose Vendor during registration, then select Verify All Details to open your review here. Use sample information only.</p>
+            <a className="primary" href="/register">Open registration</a>
+          </section>
         )}
-
-        {/* ── Loading state ── */}
-        {stage === "loading" && !error && (
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-12 text-center">
-            <div className="w-12 h-12 rounded-full bg-[#06038D] flex items-center justify-center mx-auto mb-4">
-              <svg className="w-6 h-6 text-white animate-spin" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-            </div>
-            <p className="text-sm text-gray-600">Initializing verification portal...</p>
-          </div>
-        )}
-
+        {(stage === "loading" || stage === "verifying") && <p role="status" className="bg-white rounded-2xl p-6">Checking your documents…</p>}
         {/* ── Error state ── */}
         {error && (
           <div className="bg-white rounded-lg border border-red-200 shadow-sm overflow-hidden">
@@ -331,15 +129,15 @@ export default function VerifyPortalPage() {
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
               </svg>
-              <span className="font-semibold text-sm">Verification Error</span>
+              <span className="font-semibold text-sm">Document check unavailable</span>
             </div>
             <div className="p-6">
               <p className="text-red-700 text-sm">{error}</p>
               <button
-                onClick={() => window.close()}
+                onClick={() => window.opener ? window.close() : window.location.assign("/register")}
                 className="mt-4 px-6 py-2 bg-gray-100 border border-gray-300 rounded text-sm text-gray-700 hover:bg-gray-200 transition-colors"
               >
-                Close Window
+                Return to registration
               </button>
             </div>
           </div>
@@ -382,7 +180,7 @@ export default function VerifyPortalPage() {
                   </h3>
                   <p className="text-white/80 text-sm mt-1">
                     {result.overall_status === "verified"
-                      ? "All submitted documents have been successfully verified against government databases."
+                      ? "The submitted details passed the InvoX checks."
                       : "One or more documents could not be verified. Please check the details below."}
                   </p>
                 </div>
@@ -422,7 +220,7 @@ export default function VerifyPortalPage() {
 
             {/* Individual Document Checks */}
             <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
-              <div className="bg-[#06038D] text-white px-5 py-3 flex items-center gap-2">
+              <div className="bg-blue-600 text-white px-5 py-3 flex items-center gap-2">
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1zm-5 8.274l-.818 2.552c.25.112.526.174.818.174.292 0 .569-.062.818-.174L5 10.274zm10 0l-.818 2.552c.25.112.526.174.818.174.292 0 .569-.062.818-.174L15 10.274z" clipRule="evenodd" />
                 </svg>
@@ -499,55 +297,17 @@ export default function VerifyPortalPage() {
             {/* Action Buttons */}
             <div className="flex items-center justify-between bg-white rounded-lg border border-gray-200 shadow-sm p-5">
               <div className="text-xs text-gray-400">
-                This verification report is generated by the Unified Business Verification
-                Portal, Government of India. Report ID: {result.verification_id}
+                InvoX report ID {result.verification_id}
               </div>
               <button
-                onClick={() => window.close()}
-                className="px-6 py-2.5 bg-[#06038D] text-white font-semibold rounded text-sm hover:bg-[#04026b] transition-colors"
+                onClick={() => window.opener ? window.close() : window.location.assign("/register")}
+                className="px-6 py-2.5 bg-blue-600 text-white font-semibold rounded text-sm hover:bg-blue-700 transition-colors"
               >
                 Close & Return to Registration
               </button>
             </div>
           </div>
         )}
-      </div>
-
-      {/* ── Government Footer ── */}
-      <div className="mt-12 bg-[#333] text-gray-400 text-xs">
-        <div className="max-w-6xl mx-auto px-4 py-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-            <div>
-              <h4 className="text-gray-300 font-semibold mb-2">Government Links</h4>
-              <p>Ministry of Corporate Affairs</p>
-              <p>Central Board of Indirect Taxes</p>
-              <p>Income Tax Department</p>
-            </div>
-            <div>
-              <h4 className="text-gray-300 font-semibold mb-2">Related Portals</h4>
-              <p>DigiLocker (digilocker.gov.in)</p>
-              <p>GST Portal (gst.gov.in)</p>
-              <p>UIDAI (uidai.gov.in)</p>
-            </div>
-            <div>
-              <h4 className="text-gray-300 font-semibold mb-2">Information</h4>
-              <p>Data is verified against government databases</p>
-              <p>All connections are encrypted (SSL/TLS)</p>
-              <p>Compliant with IT Act, 2000</p>
-            </div>
-          </div>
-          <div className="border-t border-gray-600 pt-4 text-center">
-            <p>© 2026 Government of India | National Informatics Centre (NIC)</p>
-            <p className="mt-1">Content owned and maintained by Ministry of Corporate Affairs</p>
-          </div>
-        </div>
-        {/* Bottom tricolor */}
-        <div className="flex h-1">
-          <div className="flex-1 bg-[#FF9933]" />
-          <div className="flex-1 bg-white" />
-          <div className="flex-1 bg-[#138808]" />
-        </div>
-      </div>
-    </div>
+    </main>
   );
 }

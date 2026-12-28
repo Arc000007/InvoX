@@ -122,20 +122,13 @@ export default function LenderDashboard() {
     <ProtectedRoute>
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white border-b sticky top-0 z-50">
+      <header className="bg-white border-b contextBar">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-14">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-gradient-to-br from-purple-600 to-indigo-700 rounded-lg flex items-center justify-center">
-              <FileText className="w-4 h-4 text-white" />
-            </div>
-            <span className="text-lg font-bold text-gray-900">Invo<span className="text-purple-600">X</span></span>
-          </Link>
+          <strong className="sectionLabel">Lender overview</strong>
           <div className="flex items-center gap-4">
-            <Link href="/chat" className="text-xs text-gray-500 hover:text-gray-700">Messages</Link>
-            <Link href="/marketplace" className="text-xs text-gray-500 hover:text-gray-700">Marketplace</Link>
             {/* Notification Bell — Clickable dropdown */}
             <div className="relative" ref={notifRef}>
-              <button onClick={() => setShowNotifs(!showNotifs)} className="relative p-1 hover:bg-gray-100 rounded-lg transition-colors">
+              <button aria-label="Notifications" onClick={() => setShowNotifs(!showNotifs)} className="relative p-1 hover:bg-gray-100 rounded-lg transition-colors">
                 <Bell className="w-5 h-5 text-gray-400" />
                 {unread > 0 && (
                   <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full text-[10px] flex items-center justify-center font-bold">{unread}</span>
@@ -158,7 +151,7 @@ export default function LenderDashboard() {
                       notifs.slice(0, 10).map((n) => (
                         <button key={n.id} onClick={() => markNotifRead(n)}
                           className={`w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors flex gap-3 items-start ${
-                            !n.is_read ? "bg-purple-50/50" : ""
+                            !n.is_read ? "bg-purple-50" : ""
                           }`}>
                           <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${n.is_read ? "bg-gray-200" : "bg-purple-500"}`} />
                           <div className="flex-1 min-w-0">
@@ -181,10 +174,11 @@ export default function LenderDashboard() {
       </header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {/* Welcome Banner */}
-        <div className="bg-gradient-to-r from-purple-600 to-indigo-700 rounded-xl p-5 text-white">
-          <h1 className="text-lg font-bold">Welcome, {data.lender.name}</h1>
-          <p className="text-purple-200 text-xs mt-0.5">{data.lender.organization} · {data.lender.lender_type}</p>
+        {/* Portfolio */}
+        <div className="overviewHero">
+          <p className="eyebrow mb-2">Investment portfolio</p>
+          <h1>{data.lender.name}</h1>
+          <p className="text-white/85 text-sm mt-2">{data.lender.organization} · {data.lender.lender_type.toUpperCase()}</p>
         </div>
 
         {/* KPI Cards */}
@@ -268,7 +262,7 @@ export default function LenderDashboard() {
         </div>
 
         {/* Charts Row */}
-        <div className="grid lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Monthly Trend */}
           <div className="bg-white rounded-xl border p-5">
             <h2 className="text-sm font-semibold text-gray-800 mb-4 flex items-center gap-2">
@@ -330,7 +324,7 @@ export default function LenderDashboard() {
         </div>
 
         {/* Business Type + Upcoming Repayments */}
-        <div className="grid lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Business Type Distribution */}
           <div className="bg-white rounded-xl border p-5">
             <h2 className="text-sm font-semibold text-gray-800 mb-4 flex items-center gap-2">

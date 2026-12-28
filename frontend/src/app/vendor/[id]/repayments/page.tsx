@@ -110,36 +110,7 @@ export default function VendorRepayments() {
 
   return (
     <ProtectedRoute>
-    <div className="min-h-screen bg-[#f8f9fc]">
-      {/* Header */}
-      <header className="bg-white/80 backdrop-blur-xl border-b border-gray-100 sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 bg-gradient-to-br from-indigo-600 to-violet-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200">
-              <FileText className="w-4 h-4 text-white" />
-            </div>
-            <span className="text-lg font-bold text-gray-900">Invo<span className="text-indigo-600">X</span></span>
-          </Link>
-          <nav className="hidden sm:flex items-center gap-1">
-            {[
-              { label: "Dashboard", href: `/vendor/${vendorId}/dashboard` },
-              { label: "Invoices", href: `/vendor/${vendorId}/invoices` },
-              { label: "Repayments", href: `/vendor/${vendorId}/repayments`, active: true },
-              { label: "Marketplace", href: "/marketplace" },
-            ].map((nav) => (
-              <Link key={nav.label} href={nav.href}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                  nav.active
-                    ? "bg-indigo-50 text-indigo-700"
-                    : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
-                }`}>
-                {nav.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </header>
-
+    <div className="min-h-screen bg-gray-50">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         {/* Back + Title */}
         <div>
@@ -148,7 +119,7 @@ export default function VendorRepayments() {
             <ArrowLeft className="w-4 h-4" /> Back to Dashboard
           </Link>
           <h1 className="text-2xl font-bold text-gray-900">Repayments</h1>
-          <p className="text-sm text-gray-500 mt-1">Manage your loan repayments and track payment history</p>
+          <p className="text-sm text-gray-500 mt-1">Check upcoming installments, balances and payment history.</p>
         </div>
 
         {loading ? (
@@ -254,7 +225,7 @@ export default function VendorRepayments() {
                           <p className="text-xs text-gray-400">Progress</p>
                           <div className="flex items-center gap-2 mt-1">
                             <div className="w-24 h-2 bg-gray-100 rounded-full">
-                              <div className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all"
+                              <div className="h-full bg-blue-600 rounded-full transition-all"
                                 style={{ width: `${progress}%` }} />
                             </div>
                             <span className="text-xs font-semibold text-gray-600">{paidCount}/{listing.installments.length}</span>
@@ -293,7 +264,7 @@ export default function VendorRepayments() {
                                 const isOverdue = inst.status === "pending" && new Date(inst.due_date) < new Date();
                                 return (
                                   <tr key={inst.id} className={`border-b border-gray-50 ${
-                                    isOverdue ? "bg-red-50/50" : ""
+                                    isOverdue ? "bg-red-50" : ""
                                   }`}>
                                     <td className="px-5 py-3.5 font-semibold text-gray-700">{inst.installment_number}</td>
                                     <td className="px-5 py-3.5 text-gray-600">

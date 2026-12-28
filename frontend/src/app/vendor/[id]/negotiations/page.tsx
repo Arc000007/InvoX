@@ -59,11 +59,11 @@ export default function VendorNegotiationsPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-purple-50/30">
+      <div className="min-h-screen bg-gray-50">
         {/* Header */}
-        <div className="bg-white border-b border-gray-100 sticky top-0 z-30">
+        <div className="bg-white border-b border-gray-100 contextBar">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <Link href={`/vendor/${vendorId}/dashboard`}
                   className="p-2 hover:bg-gray-100 rounded-xl transition-colors">
@@ -72,10 +72,10 @@ export default function VendorNegotiationsPage() {
                 <div>
                   <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
                     <Bot className="w-6 h-6 text-purple-600" />
-                    AI Negotiations
+                    Negotiations
                   </h1>
                   <p className="text-xs text-gray-500 mt-0.5">
-                    View all AI-powered negotiations on your invoices
+                    Track offers on your invoices.
                   </p>
                 </div>
               </div>
@@ -97,7 +97,7 @@ export default function VendorNegotiationsPage() {
           {negotiations.length === 0 ? (
             <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center">
               <Bot className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h2 className="text-lg font-bold text-gray-900 mb-2">No Negotiations Yet</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-2">No offers yet</h2>
               <p className="text-sm text-gray-500 max-w-md mx-auto">
                 When lenders start negotiating on your marketplace listings, the AI agent will handle it for you. All conversations will appear here.
               </p>
@@ -167,7 +167,7 @@ export default function VendorNegotiationsPage() {
                     <div className="p-4 border-b border-gray-100 flex-shrink-0">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl flex items-center justify-center">
+                          <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center">
                             <Bot className="w-5 h-5 text-white" />
                           </div>
                           <div>
@@ -220,7 +220,7 @@ export default function VendorNegotiationsPage() {
                             <div className="flex items-end gap-2">
                               {msg.sender !== "lender" && (
                                 <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 ${
-                                  msg.sender === "ai_agent" ? "bg-gradient-to-br from-violet-500 to-purple-600" : "bg-gray-300"
+                                  msg.sender === "ai_agent" ? "bg-blue-600" : "bg-gray-300"
                                 }`}>
                                   {msg.sender === "ai_agent" ? <Bot className="w-3.5 h-3.5 text-white" /> : <Info className="w-3.5 h-3.5 text-gray-500" />}
                                 </div>

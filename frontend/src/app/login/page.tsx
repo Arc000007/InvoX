@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Brand from "@/components/Brand";
 import Link from "next/link";
 import { toast } from "sonner";
 import { FileText, Mail, Lock, Loader2, Eye, EyeOff, Smartphone, MessageCircle, Zap, UserCircle, Landmark, ShieldCheck } from "lucide-react";
@@ -78,8 +77,8 @@ export default function LoginPage() {
 
   return (
     <main className="studio">
-      <header className="wrap py-6"><Brand /></header>
-      <div className="wrap grid lg:grid-cols-2 gap-8 py-10 max-w-5xl items-start">
+
+      <div className="wrap grid grid-cols-1 lg:grid-cols-2 gap-8 py-10 max-w-5xl items-start">
         <div className="bg-white rounded-2xl border border-gray-100 p-6 sm:p-9">
           <h1 className="displayTitle !text-5xl !mt-0">Sign in</h1>
           <form onSubmit={handleLogin} className="space-y-5">
@@ -124,7 +123,7 @@ export default function LoginPage() {
             </div>
 
             <button type="submit" disabled={loading}
-              className="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl text-sm font-semibold hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 flex items-center justify-center gap-2 transition-all">
+              className="w-full py-3 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 flex items-center justify-center gap-2 transition-all">
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
               {loading ? "Sending OTP..." : "Sign In"}
             </button>
@@ -136,7 +135,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="bg-[#e8efe2] rounded-2xl p-6 sm:p-8">
+        <div className="bg-white border border-gray-100 rounded-2xl p-6 sm:p-8">
           <h2 className="text-xl font-semibold mb-2">Explore a demo account</h2>
           <p className="text-sm mb-5">Choose Lender to explore multilingual invoices. Demo accounts skip OTP.</p>
           <div className="space-y-2">

@@ -43,14 +43,9 @@ export default function InvoiceListPage() {
   return (
     <ProtectedRoute>
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b sticky top-0 z-50">
+      <header className="bg-white border-b contextBar">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-14">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-lg flex items-center justify-center">
-              <FileText className="w-4 h-4 text-white" />
-            </div>
-            <span className="text-lg font-bold text-gray-900">Invo<span className="text-blue-600">X</span></span>
-          </Link>
+          <strong className="sectionLabel">Invoices</strong>
           <div className="flex items-center gap-4">
             <Link href={`/vendor/${vendorId}`} className="text-sm text-gray-600 hover:text-gray-900 flex items-center gap-1">
               <ArrowLeft className="w-4 h-4" /> Vendor

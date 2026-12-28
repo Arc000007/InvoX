@@ -142,14 +142,9 @@ export default function InvoiceDetailPage() {
   return (
     <ProtectedRoute>
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b sticky top-0 z-50">
+      <header className="bg-white border-b contextBar">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-14">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-lg flex items-center justify-center">
-              <FileText className="w-4 h-4 text-white" />
-            </div>
-            <span className="text-lg font-bold text-gray-900">Invo<span className="text-blue-600">X</span></span>
-          </Link>
+          <strong className="sectionLabel">Invoice details</strong>
           <Link href={`/vendor/${vendorId}/invoices`} className="text-sm text-gray-600 hover:text-gray-900 flex items-center gap-1">
             <ArrowLeft className="w-4 h-4" /> All Invoices
           </Link>
@@ -430,7 +425,7 @@ export default function InvoiceDetailPage() {
                 <label className="block text-xs font-medium text-gray-600 mb-1">
                   Business Photos (optional)
                 </label>
-                <label className="flex items-center justify-center gap-2 w-full px-3 py-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-purple-400 hover:bg-purple-50/30 transition-colors">
+                <label className="flex items-center justify-center gap-2 w-full px-3 py-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-purple-400 hover:bg-purple-50 transition-colors">
                   <ImagePlus className="w-4 h-4 text-gray-400" />
                   <span className="text-sm text-gray-500">Click to upload photos</span>
                   <input type="file" multiple accept="image/*" className="hidden"

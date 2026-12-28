@@ -2,7 +2,6 @@
 
 import { VoiceSearch } from "@/components/ListingLanguage";
 import { useAuth } from "@/lib/auth";
-import Brand from "@/components/Brand";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
@@ -46,7 +45,7 @@ export default function MarketplacePage() {
 
   const buildUrl = () => {
     const params = new URLSearchParams();
-    
+
     if (advFilters.amount_min) params.set("amount_min", advFilters.amount_min);
     if (advFilters.amount_max) params.set("amount_max", advFilters.amount_max);
     if (advFilters.interest_min) params.set("interest_min", advFilters.interest_min);
@@ -117,9 +116,9 @@ export default function MarketplacePage() {
     <ProtectedRoute>
     <div className="studio pb-12">
       {/* ─── Sticky Navigation ─── */}
-      <header className="bg-white/80 backdrop-blur-xl border-b border-gray-100 sticky top-0 z-50">
+      <header className="bg-white/80 backdrop-blur-xl border-b border-gray-100 contextBar">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
-          <Brand />
+          <strong className="text-sm">Marketplace</strong>
           <div className="flex items-center gap-2">
             <button onClick={validateChain}
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-indigo-600 hover:bg-indigo-50 rounded-xl text-xs font-medium transition-all">
@@ -129,7 +128,7 @@ export default function MarketplacePage() {
             {user?.lender_id ?
               <Link className="outlineLink text-xs" href={`/lender/${user.lender_id}/dashboard`}>Dashboard <ArrowUpRight size={14}/></Link> :
               <button onClick={() => setShowLenderModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl text-xs font-semibold hover:shadow-lg hover:shadow-indigo-200 transition-all active:scale-[0.98]">
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold hover:shadow-lg  transition-all active:scale-[0.98]">
               <UserPlus className="w-3.5 h-3.5" /> Become a Lender
             </button>}
           </div>
@@ -138,7 +137,7 @@ export default function MarketplacePage() {
 
       <section className="marketBanner">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="eyebrow text-[#dafa8d]">Lender workspace</p>
+          <p className="eyebrow text-white/80">Lender workspace</p>
           <h1 className="displayTitle">Invoice marketplace</h1>
           {/* Search bar */}
           <div className="mt-4 relative max-w-2xl">
@@ -176,7 +175,7 @@ export default function MarketplacePage() {
                 <button key={f.key} onClick={() => setFilter(f.key)}
                   className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
                     filter === f.key
-                      ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+                      ? "bg-indigo-600 text-white shadow-md "
                       : "bg-gray-50 text-gray-600 hover:bg-gray-100"
                   }`}>
                   {f.label}
@@ -376,7 +375,7 @@ export default function MarketplacePage() {
                 Cancel
               </button>
               <button onClick={registerLender} disabled={registering}
-                className="flex-1 px-4 py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-xl text-sm font-semibold hover:shadow-lg hover:shadow-indigo-200 disabled:opacity-60 inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+                className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:shadow-lg disabled:opacity-60 inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
                 {registering ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
                 Register
               </button>

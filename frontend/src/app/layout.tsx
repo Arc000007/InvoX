@@ -1,39 +1,26 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Toaster } from "sonner";
 import { AuthProvider } from "@/lib/auth";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import WorkspaceBar from "@/components/WorkspaceBar";
 
 export const metadata: Metadata = {
-  title: "InvoX - Invoice Financing for MSMEs",
-  description: "Embedded Invoice Financing Platform for MSMEs",
+  title: "InvoX · Invoice financing",
+  description: "Review and manage invoice financing in Indian languages.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+// Apply the saved appearance before the browser paints the first page.
+const appearance = `try{const m=localStorage.getItem("invox.appearance");if(m==="light"||m==="dark")document.documentElement.dataset.mode=m}catch{}`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{__html: appearance}} />
         <script src="https://checkout.razorpay.com/v1/checkout.js" async />
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50`}
-      >
+      <body className="antialiased">
         <AuthProvider>
-          <Toaster position="top-right" richColors />
+          <WorkspaceBar />
           {children}
         </AuthProvider>
       </body>

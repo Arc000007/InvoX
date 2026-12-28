@@ -140,7 +140,7 @@ export default function VendorDetail() {
   }) => (
     <div>
       <dt className="text-xs text-gray-500 mb-0.5">{label}</dt>
-      <dd className="text-sm font-medium text-gray-900">
+      <dd className="wrap-anywhere text-sm font-medium text-gray-900">
         {value || "—"}
       </dd>
     </div>
@@ -148,23 +148,8 @@ export default function VendorDetail() {
 
   return (
     <ProtectedRoute>
-    <div className="min-h-screen bg-gray-50 font-[family-name:var(--font-geist-sans)]">
+    <div className="min-h-screen bg-gray-50 ">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-lg flex items-center justify-center">
-                <FileText className="w-5 h-5 text-white" />
-              </div>
-              <span className="text-xl font-bold text-gray-900">
-                Invo<span className="text-blue-600">X</span>
-              </span>
-            </Link>
-          </div>
-        </div>
-      </header>
-
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Link
           href="/vendor/list"
@@ -177,7 +162,7 @@ export default function VendorDetail() {
         <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center text-white text-2xl font-bold">
+              <div className="w-16 h-16 bg-blue-600 rounded-xl flex items-center justify-center text-white text-2xl font-bold">
                 {vendor.full_name.charAt(0)}
               </div>
               <div>
@@ -200,9 +185,9 @@ export default function VendorDetail() {
         </div>
 
         {/* Quick Actions */}
-        <div className="grid sm:grid-cols-4 gap-3 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
           <Link href={`/vendor/${vendorId}/invoices`}
-            className="flex items-center gap-3 bg-white border rounded-xl p-4 hover:shadow-md transition-shadow group">
+            className="flex flex-col items-start sm:flex-row sm:items-center gap-3 bg-white border rounded-xl p-4 hover:shadow-md transition-shadow group">
             <div className="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center group-hover:bg-blue-100 transition-colors">
               <Receipt className="w-5 h-5 text-blue-600" />
             </div>
@@ -212,7 +197,7 @@ export default function VendorDetail() {
             </div>
           </Link>
           <Link href={`/vendor/${vendorId}/invoices/create`}
-            className="flex items-center gap-3 bg-white border rounded-xl p-4 hover:shadow-md transition-shadow group">
+            className="flex flex-col items-start sm:flex-row sm:items-center gap-3 bg-white border rounded-xl p-4 hover:shadow-md transition-shadow group">
             <div className="w-10 h-10 bg-purple-50 rounded-lg flex items-center justify-center group-hover:bg-purple-100 transition-colors">
               <FileText className="w-5 h-5 text-purple-600" />
             </div>
@@ -222,7 +207,7 @@ export default function VendorDetail() {
             </div>
           </Link>
           <Link href={`/vendor/${vendorId}/repayments`}
-            className="flex items-center gap-3 bg-white border rounded-xl p-4 hover:shadow-md transition-shadow group">
+            className="flex flex-col items-start sm:flex-row sm:items-center gap-3 bg-white border rounded-xl p-4 hover:shadow-md transition-shadow group">
             <div className="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center group-hover:bg-emerald-100 transition-colors">
               <Wallet className="w-5 h-5 text-emerald-600" />
             </div>
@@ -232,7 +217,7 @@ export default function VendorDetail() {
             </div>
           </Link>
           <Link href="/marketplace"
-            className="flex items-center gap-3 bg-white border rounded-xl p-4 hover:shadow-md transition-shadow group">
+            className="flex flex-col items-start sm:flex-row sm:items-center gap-3 bg-white border rounded-xl p-4 hover:shadow-md transition-shadow group">
             <div className="w-10 h-10 bg-amber-50 rounded-lg flex items-center justify-center group-hover:bg-amber-100 transition-colors">
               <Wallet className="w-5 h-5 text-amber-600" />
             </div>
@@ -243,7 +228,7 @@ export default function VendorDetail() {
           </Link>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Personal Details */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">

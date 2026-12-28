@@ -108,29 +108,24 @@ function OTPContent() {
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-xl flex items-center justify-center">
-              <FileText className="w-5 h-5 text-white" />
-            </div>
-            <span className="text-2xl font-bold text-gray-900">Invo<span className="text-blue-600">X</span></span>
-          </Link>
+
         </div>
 
         <div className="bg-white rounded-2xl border shadow-sm p-8 text-center">
           <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <ShieldCheck className="w-8 h-8 text-blue-600" />
           </div>
-          <h1 className="text-xl font-bold text-gray-900 mb-1">Verify OTP</h1>
+          <h1 className="text-xl font-bold text-gray-900 mb-1">Enter your code</h1>
           <p className="text-sm text-gray-500 mb-6">
             Enter the 6-digit code sent to<br />
             <span className="font-medium text-gray-700">{email}</span>
           </p>
 
           {/* OTP Input Grid */}
-          <div className="flex justify-center gap-3 mb-6" onPaste={handlePaste}>
+          <div className="flex justify-center gap-1.5 sm:gap-3 mb-6" onPaste={handlePaste}>
             {otp.map((digit, idx) => (
               <input
                 key={idx}
@@ -140,7 +135,7 @@ function OTPContent() {
                 value={digit}
                 onChange={(e) => handleChange(idx, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(idx, e)}
-                className="w-12 h-14 text-center text-xl font-bold text-gray-900 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all"
+                className="w-10 sm:w-12 h-14 text-center text-xl font-bold text-gray-900 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all"
                 maxLength={1}
               />
             ))}
@@ -152,7 +147,7 @@ function OTPContent() {
           </p>
 
           <button onClick={verifyOtp} disabled={loading || otp.join("").length !== 6}
-            className="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl text-sm font-semibold hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 flex items-center justify-center gap-2">
+            className="w-full py-3 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 flex items-center justify-center gap-2">
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
             {loading ? "Verifying..." : "Verify & Continue"}
           </button>

@@ -103,7 +103,7 @@ export default function VendorRegister() {
   if (result) {
     return (
       <ProtectedRoute>
-        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4 font-[family-name:var(--font-geist-sans)]">
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 ">
           <div className="w-full max-w-lg">
             <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
               {/* Success header */}
@@ -176,7 +176,7 @@ export default function VendorRegister() {
 
                 <button
                   onClick={() => router.push(`/vendor/${result.id}/dashboard`)}
-                  className="w-full mt-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-200"
+                  className="w-full mt-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all flex items-center justify-center gap-2 shadow-lg "
                 >
                   Go to Dashboard
                   <ArrowRight className="w-5 h-5" />
@@ -192,27 +192,18 @@ export default function VendorRegister() {
   // -- Registration form --
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 flex items-center justify-center p-4 font-[family-name:var(--font-geist-sans)]">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 ">
         <div className="w-full max-w-lg">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 justify-center mb-8">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-xl flex items-center justify-center shadow-lg shadow-blue-200">
-              <FileText className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-2xl font-bold text-gray-900">
-              Invo<span className="text-blue-600">X</span>
-            </span>
-          </Link>
 
           <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
             {/* Header */}
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-700 px-8 py-7 text-center">
+            <div className="bg-blue-600 px-8 py-7 text-center">
               <div className="w-14 h-14 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3">
                 <Sparkles className="w-8 h-8 text-white" />
               </div>
-              <h1 className="text-2xl font-bold text-white">Smart Registration</h1>
+              <h1 className="text-2xl font-bold text-white">Business registration</h1>
               <p className="text-blue-100 text-sm mt-2">
-                Enter just 4 details — we auto-fetch everything from Government databases
+                Enter your business details to start the review.
               </p>
             </div>
 
@@ -346,7 +337,7 @@ export default function VendorRegister() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-200 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full py-3.5 bg-blue-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all flex items-center justify-center gap-2 shadow-lg disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <>
