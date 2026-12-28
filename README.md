@@ -9,6 +9,14 @@ A supplier in Pune has a ₹1,95,880 invoice and needs ₹1,56,704 in working ca
 
 [Run locally](#run-locally) · [Demo walkthrough](#try-the-pune-listing) · [Sarvam integration](#how-sarvam-fits) · [Test coverage](#verification)
 
+## Appearance and navigation
+
+Use the sun, display or moon in the top bar to select **Light**, **System** or **Dark**. System follows your device and is the default. Your browser remembers an explicit selection across visits. On a phone, open the role menu to reach the other screens.
+
+| Business overview | Lender portfolio | Platform overview |
+| --- | --- | --- |
+| ![Business dashboard](docs/business.png) | ![Lender dashboard](docs/lender.png) | ![Administration](docs/admin.png) |
+
 ## Try the Pune listing
 
 1. On the home page, switch the sample between Marathi, Hindi, Tamil and English. These four examples are built in.
@@ -30,7 +38,7 @@ The requested amount can be smaller than the invoice value. Funding progress use
 
 | Home | Marketplace | Terms |
 | --- | --- | --- |
-| ![Tamil example](docs/mobile.png) | ![Mobile results](docs/marketplace-mobile.png) | ![Mobile terms](docs/terms-mobile.png) |
+| ![Marathi example](docs/mobile.png) | ![Mobile results](docs/marketplace-mobile.png) | ![Mobile terms](docs/terms-mobile.png) |
 
 </details>
 
@@ -82,7 +90,7 @@ Open [localhost:3000](http://localhost:3000) and choose **Try lender demo**. Use
 | --- | --- |
 | Backend | Run `python -m unittest test_sarvam` in the activated backend environment. Six tests cover mocked provider calls, invalid uploads, errors and local templates. |
 | Frontend | Run `npm run build` in `frontend` for a production build and TypeScript checks. |
-| Browser | Local Chrome walkthrough with demo login, eight listings, Pune filtering and a Marathi summary at desktop and phone widths. |
+| Browser | Local Chrome checks at 1440 px and 390 px cover all 21 routes in light and dark modes, including the document review entry screen. These checks cover rendered screens, not every transaction or form submission. |
 
 The screenshots use local data. Live Sarvam output, pronunciation and microphone capture still need testing with a key.
 
