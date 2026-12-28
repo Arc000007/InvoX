@@ -111,3 +111,80 @@ async def search(file: UploadFile = File(...)):
                           files={"file": ("search." + mime.split("/")[1], audio, mime)},
                           data={"model": "saaras:v3", "mode": "translate"})
     return {"query": query.strip(" .?!।")}
+
+
+class Question(BaseModel):
+    question: str = Field(min_length=3,max_length=400)
+    listing: int = Field(gt=0)
+
+
+@router.post("/explain")
+async def explain(data: Question):
+    from database import SessionLocal
+    from models import MarketplaceListing
+    with SessionLocal() as db:
+        listing=db.get(MarketplaceListing,data.listing)
+        if not listing:
+            raise HTTPException(404,"Listing unavailable.")
+        facts=f"Requested INR {listing.requested_amount:,.2f}, maximum annual rate {listing.max_interest_rate}%, term {listing.repayment_period_days} days."
+    if not live():
+        return {"mock":True,"text":facts+" The annual rate is for a full year. Check fees and the repayment schedule separately."}
+    support=await request("v2/systemone","answers",json={"model":"sarvam-prism","state":data.question,
+        "questions":{"support":{"type":"noul","instructions":"Is the user reporting a technical issue or account problem?"}}})
+    if support>.75:
+        return {"text":"Open Messages for account support. Do not share OTPs or passwords."}
+    answer=await request("v2/chat/completions","choices",json={"model":"sarvam-105b","max_tokens":240,
+        "messages":[{"role":"system","content":"Explain only the supplied invoice facts in the user's language. Do not advise, decide credit, invent figures or act. "+facts},
+                    {"role":"user","content":data.question}]})
+    return {"text":answer}
+
+
+def extract_invoice(blob, mime):
+    import json, time
+    from sarvamai import SarvamAI
+    client=SarvamAI(api_subscription_key=os.environ["SARVAM_API_KEY"])
+    props={name:{"type":"string"} for name in ["invoice_number","invoice_date","buyer_name","due_date"]}
+    props["total_amount"]={"type":"number","description":"Invoice total including taxes in INR"}
+    suffix={"image/jpeg":"jpg","image/png":"png","application/pdf":"pdf"}[mime]
+    job=client.doc_ai.extract(file=[("invoice."+suffix,blob,mime)],
+        schema=json.dumps({"type":"object","properties":props}),language="en-IN")
+    for _ in range(16):
+        state=client.doc_ai.get_status(job_id=job.job_id).status
+        if state=="completed":
+            result=client.doc_ai.get_results(job_id=job.job_id).result
+            if isinstance(result,dict):
+                return {name:result.get(name) for name in props}
+            break
+        if state in ("failed","rejected","partially_completed"):
+            break
+        time.sleep(4)
+    raise ValueError("No complete result")
+
+
+@router.post("/document")
+async def document(file: UploadFile = File(...)):
+    import asyncio,io
+    blob=await file.read(5_000_001)
+    mime=file.content_type
+    signatures={"image/png":b"\x89PNG","image/jpeg":b"\xff\xd8","application/pdf":b"%PDF"}
+    if not blob or len(blob)>5_000_000 or mime not in signatures or not blob.startswith(signatures[mime]):
+        raise HTTPException(422,"Choose a PNG, JPEG or PDF up to 5 MB.")
+    if not live():
+        return {"mock":True,"fields":{"invoice_number":"SAMPLE-42","buyer_name":"Sample Tools",
+            "invoice_date":"2026-12-01","due_date":None,"total_amount":12500}}
+    pages=1
+    if mime=="application/pdf":
+        from pypdf import PdfReader
+        try:
+            pages=len(PdfReader(io.BytesIO(blob)).pages)
+        except Exception:
+            raise HTTPException(422,"Cannot read this PDF.") from None
+        if not 1<=pages<=3:
+            raise HTTPException(422,"Use one to three pages.")
+    try:
+        fields=await metered("document-ai",blob,2.5*pages,lambda:asyncio.to_thread(extract_invoice,blob,mime))
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(502,"Extraction incomplete. Check Indus jobs before retrying.") from None
+    return {"fields":fields,"mock":False}

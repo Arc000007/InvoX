@@ -18,3 +18,6 @@ python-dotenv
 requests
 razorpay
 google-cloud-vision
+
+sarvamai>=0.1.53
+pypdf>=5
