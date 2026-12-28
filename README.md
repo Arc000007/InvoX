@@ -57,7 +57,8 @@ The hackathon work adds voice search, multilingual summaries and a new lender ex
 | Draft a note | Dictate | Short recording, editable before copying |
 | Review an invoice | [Document AI](https://docs.sarvam.ai/api/api-guides-tutorials/document-ai/how-to/extract) | PNG, JPEG or PDF up to 5 MB and three pages. No automatic submission |
 | Ask for help | [Voice Agents](https://docs.sarvam.ai/voice-agents/deploy/sdks/web) | User starts a browser call with a configured agent |
-| Prepare a guide | Bulbul narration | Fixed onboarding text. No [Content Studio](https://docs.sarvam.ai/creative/studio-overview) project is created |
+| Prepare a guide | Bulbul narration | Fixed English onboarding text |
+| Dub the welcome clip | [Content Studio editor](https://docs.sarvam.ai/api-reference/creative-agents-dubbing/create-dub) | English to Hindi with the Ishita preset, voice cloning disabled |
 | Preview a daily brief | [Cowork](https://docs.sarvam.ai/managed-agents/features/triggers) | Admin only. UTC date and aggregate listing counts |
 
 ### Try AI tools
@@ -65,6 +66,14 @@ The hackathon work adds voice search, multilingual summaries and a new lender ex
 Open **AI tools** after signing in. Upload a sample invoice, prepare the guide and preview voice support. In mock mode the extracted fields are fixtures unrelated to the file. Voice support is scripted and narration returns text only. Sign in as **Platform Admin** to preview the daily brief and view shared usage.
 
 ![AI tools in mock mode](docs/tools.png)
+
+### Review a Hindi welcome clip
+
+In **AI tools → Content Studio**, choose **Preview Hindi dub** to see a sample translation. No media is generated in mock mode.
+
+In live mode, **Create paid editor job** makes a short Bulbul WAV, uploads it to signed storage and starts a Hindi dubbing job with editor access. The six-second cap limits estimated editor cost to ₹8 at the [starter rate](https://docs.sarvam.ai/api/getting-started/pricing), plus speech synthesis. Identical submissions reuse a successful job for 15 minutes within one server process. Check for an existing job before retrying after a timeout.
+
+Use **Check last job** to see progress. Open Content Studio in Indus with the same account, locate the job by ID, review the Hindi track and export audio manually. Check the job again in InvoX to download the current export. Only the most recent successful submission ID per user is saved locally.
 
 ### Enable live calls later
 
@@ -106,7 +115,7 @@ Open [localhost:3000](http://localhost:3000) and choose **Try lender demo**. Use
 
 | Check | Command or scope |
 | --- | --- |
-| Backend | Run `python -m unittest test_login test_sarvam` in the activated backend environment. Twelve tests cover email challenges, budget limits, mocked provider calls, invalid uploads, errors and local templates. |
+| Backend | Run `python -m unittest test_login test_sarvam` in the activated backend environment. Sixteen tests cover email challenges, budget limits, mocked provider calls, invalid uploads, errors and local templates. |
 | Frontend | Run `npm run build` in `frontend` for a production build and TypeScript checks. |
 | Browser | Local Chrome checks at 1440 px and 390 px cover the original 21 routes in light and dark modes, including the document review entry screen. These checks cover rendered screens, not every transaction or form submission. |
 

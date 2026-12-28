@@ -268,3 +268,99 @@ async def onboarding():
     audio=await request("text-to-speech","audios",json={"text":script,"target_language_code":"en-IN",
                         "speaker":"shubh","model":"bulbul:v3","output_audio_codec":"wav"})
     return {"mock":False,"text":script,"audio":audio}
+
+
+# Only the fixed onboarding clip leaves InvoX. No invoice or user audio.
+STUDIO_SCRIPT = "Welcome to InvoX. Review the invoice before making an offer."
+
+
+def studio_job(job=None):
+    import sqlite3
+    from contextlib import closing
+    from services.usage import actor
+    with closing(sqlite3.connect(os.getenv("SARVAM_LEDGER", "sarvam.db"))) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS studio(uid INTEGER PRIMARY KEY, job TEXT)")
+        if job:
+            db.execute("INSERT OR REPLACE INTO studio VALUES (?,?)", (actor.get(), job))
+        row = db.execute("SELECT job FROM studio WHERE uid=?", (actor.get(),)).fetchone()
+        return row[0] if row else None
+
+
+def studio_data(response):
+    response.raise_for_status()
+    return response.json()["data"]
+
+
+STUDIO_API = "https://api.sarvam.ai/dubbing/jobs"
+
+
+@router.post("/studio")
+async def create_studio():
+    import base64, io, math, wave
+    from urllib.parse import quote
+    if not live():
+        return {"mock": True, "job": "DEMO-HI", "stage": "Preview only · no project created",
+                "text": "InvoX में आपका स्वागत है। प्रस्ताव देने से पहले इनवॉइस की जाँच करें।"}
+    headers = {"api-subscription-key": os.environ["SARVAM_API_KEY"]}
+    audio = await request("text-to-speech", "audios", json={
+        "text": STUDIO_SCRIPT, "target_language_code": "en-IN", "speaker": "shubh",
+        "model": "bulbul:v3", "output_audio_codec": "wav"})
+    try:
+        clip = base64.b64decode(audio, validate=True)
+        with wave.open(io.BytesIO(clip)) as wav:
+            seconds = math.ceil(wav.getnframes() / wav.getframerate())
+    except (ValueError, EOFError, wave.Error, ZeroDivisionError):
+        raise HTTPException(502, "Expected a WAV guide from Bulbul.") from None
+    if not 1 <= seconds <= 6:
+        raise HTTPException(422, "Guide outside the six-second budget. Dubbing skipped.")
+
+    async def submit():
+        async with httpx.AsyncClient(timeout=30) as client:
+            data = studio_data(await client.post(STUDIO_API, headers=headers, json={
+                "job_name": "InvoX welcome · Hindi", "src_lang": "en-IN",
+                "target_langs": ["hi-IN"], "editor_flow": True, "voice_cloning": False,
+                "voice_id": "ishita", "num_speakers": 1, "export_options": ["audio"]}))
+            job = data["job_id"]
+            url = httpx.URL(data["upload_url"])
+            if url.scheme != "https" or not url.host or not job:
+                raise ValueError()
+            # Signed storage requests must never include the subscription key.
+            upload = await client.put(url, content=clip, headers={
+                "Content-Type": "audio/wav", "x-ms-blob-type": "BlockBlob"})
+            upload.raise_for_status()
+            started = await client.post(f"{STUDIO_API}/{quote(job,safe='')}/start", headers=headers)
+            started.raise_for_status()
+            studio_job(job)
+            return {"mock": False, "job": job, "stage": "Submitted · check progress shortly"}
+    try:
+        return await metered("studio-editor", STUDIO_SCRIPT, math.ceil(seconds*80/60*100)/100, submit)
+    except (httpx.HTTPError, ValueError, TypeError, KeyError, httpx.InvalidURL):
+        raise HTTPException(502, "Could not confirm submission. Check Studio before retrying.") from None
+
+
+@router.get("/studio")
+async def check_studio():
+    from urllib.parse import quote
+    if not live():
+        return await create_studio()
+    job = studio_job()
+    if not job:
+        return {"mock": False, "stage": "No saved job for this account."}
+    base = f"{STUDIO_API}/{quote(job,safe='')}"
+    try:
+        async with httpx.AsyncClient(timeout=12, headers={
+                "api-subscription-key": os.environ["SARVAM_API_KEY"]}) as client:
+            state = studio_data(await client.get(base + "/live-status"))
+            result = {"mock": False, "job": job, "stage": state["status"]}
+            if state["status"] == "completed":
+                exports = studio_data(await client.get(base + "/export-status"))["exports"]
+                result["stage"] = "Ready for review · export audio manually in Content Studio"
+                for item in exports:
+                    url = item.get("download_url") or ""
+                    if (item.get("export_type") == "audio" and item.get("status") == "completed"
+                            and not item.get("is_stale") and url.startswith("https://")):
+                        result.update(stage="Audio exported", download=url)
+                        break
+            return result
+    except (httpx.HTTPError, ValueError, TypeError, KeyError):
+        raise HTTPException(502, "Status unavailable. Check again without resubmitting.") from None

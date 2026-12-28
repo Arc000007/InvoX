@@ -7,7 +7,7 @@ import api,{getErrorMessage} from "@/lib/api";
 import {useAuth} from "@/lib/auth";
 
 type Usage={live:boolean;agent?:AgentConfig;cowork:boolean;today:number;limit:number;remaining:number|null;rows:[string,string,number,number][]};
-type Result={mock:boolean;fields?:Record<string,string|number|null>;text?:string;audio?:string;summary?:string;listing_counts?:Record<string,number>};
+type Result={job?:string;stage?:string;download?:string;mock:boolean;fields?:Record<string,string|number|null>;text?:string;audio?:string;summary?:string;listing_counts?:Record<string,number>};
 
 function Tools(){
   const {user}=useAuth();
@@ -18,23 +18,24 @@ function Tools(){
   const [error,fail]=useState("");
   function refresh(){api.get("/sarvam/status").then(r=>update(r.data)).catch(e=>fail(getErrorMessage(e)));}
   useEffect(()=>{refresh();},[]);
-  async function run(path:string,file?:File){
+  async function run(path:string,file?:File,check=false){
     fail("");lock(path);
     const body=new FormData();
     if(file)body.append("file",file);
     try{
-      const r=await api.post("/sarvam/"+path,file?body:null,file?{headers:{"Content-Type":"multipart/form-data"}}:{});
+      const r=check?await api.get("/sarvam/studio"):await api.post("/sarvam/"+path,file?body:null,file?{headers:{"Content-Type":"multipart/form-data"}}:{});
       set(old=>({...old,[path]:r.data}));
     }catch(e){fail(getErrorMessage(e));}
     finally{lock("");refresh();}
   }
   const card="rounded-2xl bg-white border border-gray-100 p-6 space-y-4";
-  const guide=result.onboarding, doc=result.document, brief=result.brief;
+  const guide=result.onboarding, doc=result.document, brief=result.brief, studio=result.studio;
   return <main className="max-w-6xl mx-auto px-5 py-9 space-y-6">
     <h1>Language tools</h1>
     <p className="text-gray-500">{status?.live?"Live Sarvam · Calls may use credits. Use sample documents only.":"Local simulations · Sample results only. No Sarvam calls."}</p>
     {error&&<p role="alert" className="text-red-600">{error}</p>}
     {busy&&<p role="status">Working on {busy}…</p>}
+    {status&&<p className="text-sm">Voice Agents · {status.agent?"Configured":"Preview only · deployment IDs required"} {user?.role==="admin"&&(" / Cowork · "+(status.cowork?"Configured":"Preview only · trigger and token required"))}</p>}
     <div className="grid md:grid-cols-2 gap-5">
       <section className={card}>
         <h2 className="text-xl font-semibold">Review invoice fields</h2>
@@ -53,9 +54,25 @@ function Tools(){
       <section className={card}><h2 className="text-xl font-semibold">Voice support</h2><VoiceAgent config={status?.agent}/></section>
       <section className={card}>
         <h2 className="text-xl font-semibold">Getting started</h2>
-        <p>Content Studio voiceover workflow · Bulbul narration</p>
+        <p>English onboarding guide · Bulbul narration</p>
         <button className="primary" disabled={!!busy} onClick={()=>run("onboarding")}>Prepare guide</button>
         {guide&&<><p>{guide.text}</p>{guide.audio&&<audio className="w-full" controls src={"data:audio/wav;base64,"+guide.audio}/>}</>}
+      </section>
+      <section className={card}>
+        <h2 className="text-xl font-semibold">Content Studio</h2>
+        <p>Dub a short welcome message from English into Hindi with a preset voice. No invoice data is used.</p>
+        <blockquote>Welcome to InvoX. Review the invoice before making an offer.</blockquote>
+        {status?.live&&<p>Editor job up to ₹8 estimated, plus narration. Review and export manually in Studio. Check your last job before submitting again.</p>}
+        <div className="flex gap-4 flex-wrap">
+          <button className="primary" disabled={!!busy||!status} onClick={()=>run("studio")}>{status?.live?"Create paid editor job":"Preview Hindi dub"}</button>
+          {status?.live&&<button disabled={!!busy} onClick={()=>run("studio",undefined,true)}>Check last job</button>}
+        </div>
+        {studio&&<div role="status" className="space-y-2 break-words">
+          <p>{studio.job} {studio.stage}</p>
+          {studio.text&&<p lang="hi">{studio.text}</p>}
+          {studio.download&&<a className="underline" href={studio.download} rel="noreferrer" target="_blank">Download Hindi audio</a>}
+        </div>}
+        {status?.live&&<a className="underline" href="https://indus.sarvam.ai/" target="_blank" rel="noreferrer">Open Indus → Content Studio</a>}
       </section>
       {user?.role==="admin"&&<section className={card}>
         <h2 className="text-xl font-semibold">Daily operations brief</h2>

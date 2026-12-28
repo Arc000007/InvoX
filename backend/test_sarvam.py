@@ -118,3 +118,55 @@ class LanguageTests(unittest.TestCase):
             res=self.client.post("/api/sarvam/document",files={"file":("a.jpg",b"\xff\xd8test","image/jpeg")})
             self.assertEqual(res.json()["fields"]["total_amount"],30)
             doc.extract.assert_called_once()
+
+    def test_studio_preview(self):
+        with patch.dict(os.environ, SARVAM_MODE="mock"):
+            self.assertTrue(self.client.post("/api/sarvam/studio").json()["mock"])
+            self.post.assert_not_called()
+
+    def test_studio_editor(self):
+        import wave, io, base64
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as wav:
+            wav.setparams((1, 2, 8000, 0, "NONE", ""))
+            wav.writeframes(bytes(16000))
+        self.post.side_effect = [
+            self.reply(audios=[base64.b64encode(buf.getvalue()).decode()]),
+            self.reply(data={"job_id":"dub_1", "upload_url":"https://storage.example/example"}),
+            self.reply(data={})]
+        with patch.object(httpx.AsyncClient, "put", return_value=self.reply()) as put:
+            for _ in range(2):
+                self.assertEqual(self.client.post("/api/sarvam/studio").json()["job"], "dub_1")
+            put.assert_called_once()
+            self.assertNotIn("api-subscription-key", put.call_args.kwargs["headers"])
+            self.assertEqual(put.call_args.kwargs["content"], buf.getvalue())
+        payload = self.post.call_args_list[1].kwargs["json"]
+        self.assertTrue(payload["editor_flow"])
+        self.assertFalse(payload["voice_cloning"])
+        self.assertEqual(self.post.call_count, 3)
+        url = "https://example.org/export"
+        with patch.object(httpx.AsyncClient, "get", side_effect=[
+                self.reply(data={"status":"completed"}),
+                self.reply(data={"exports":[{"export_type":"audio","status":"completed","download_url":url}]})]):
+            self.assertEqual(self.client.get("/api/sarvam/studio").json()["download"],url)
+
+    def test_studio_bad_source(self):
+        self.post.return_value = self.reply(audios=["bad WAV"])
+        self.assertEqual(self.client.post("/api/sarvam/studio").status_code, 502)
+        self.post.assert_called_once()
+
+    def test_configured_agents(self):
+        from types import SimpleNamespace
+        from unittest.mock import MagicMock
+        self.client.app.dependency_overrides[sarvam.get_current_user] = lambda: SimpleNamespace(role="admin")
+        db = MagicMock()
+        db.return_value.__enter__.return_value.query.return_value.group_by.return_value.all.return_value = [("open", 3)]
+        with patch.dict(os.environ, SARVAM_ORG_ID="o", SARVAM_WORKSPACE_ID="w", SARVAM_APP_ID="a",
+                        COWORK_URL="https://example.org/trigger", COWORK_TOKEN="test-token"), patch("database.SessionLocal",db):
+            self.post.return_value = self.reply(eventId="event")
+            self.assertFalse(self.client.post("/api/sarvam/brief").json()["mock"])
+            self.assertEqual(self.post.call_args.kwargs["json"]["listing_counts"], {"open":3})
+            with patch.object(httpx.AsyncClient,"get",return_value=self.reply(url="wss://example.org")):
+                response = self.client.get("/api/sarvam/orgs/o/workspaces/w/apps/a/url")
+                self.assertEqual(response.json()["url"],"wss://example.org")
+                self.assertEqual(response.headers["cache-control"],"no-store")
