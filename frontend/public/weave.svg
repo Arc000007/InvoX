@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+<g fill="none" stroke="#b7da97" stroke-opacity=".21">
+<path d="M0 0L72 72 144 0M0 144l72-72 72 72M0 8l64 64L0 136M144 8L80 72l64 64"/>
+<path id="p" d="M72 64Q26 28 72 3Q118 28 72 64ZM72 55V13m0 26L57 26m15 13 15-13M72 47L55 33m17 14 17-14"/>
+<use href="#p" transform="rotate(90 72 72)"/><use href="#p" transform="rotate(180 72 72)"/><use href="#p" transform="rotate(270 72 72)"/>
+</g></svg>

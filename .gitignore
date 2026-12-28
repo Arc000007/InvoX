@@ -1,0 +1,92 @@
+# ════════════════════════════════════════════════
+#  InvoX — .gitignore
+# ════════════════════════════════════════════════
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# ── Databases ──
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Sensitive credentials & secrets ──
+.env
+.env.local
+.env.production
+.env.staging
+.env*.local
+.env*.production
+.env*.staging
+credentials.json
+token.json
+*.json.key
+backend/credentials.json
+backend/token.json
+telegram-bot-package/bot/token.json
+
+# ── Telegram bot tokens ──
+**/bot_token*.txt
+**/telegram_token*
+**/TELEGRAM_BOT_TOKEN*
+
+# ── API keys & secrets ──
+**/api_keys.json
+**/secrets.json
+**/*.pem
+**/*.p12
+**/*.pfx
+service-account*.json
+
+# ── Test & one-off scripts ──
+backend/fetch_test_data*.py
+backend/verify_pans.py
+backend/sandbox_results.json
+backend/test_integration.py
+backend/test_all_features.py
+backend/test_e2e.py
+backend/test_fixes.py
+
+# ── Migration / one-time scripts ──
+backend/migrate_*.py
+backend/add_lender_cols.py
+
+# ── Telegram bot auto-managed cache ──
+telegram-bot-package/bot/user_map.json
+
+# ── Node ──
+node_modules/
+.next/
+out/
+
+# ── Uploads (user content) ──
+uploads/
+
+# ── IDE ──
+.vscode/
+.idea/
+
+# ── OS ──
+.DS_Store
+Thumbs.db
+
+# ── Logs ──
+*.log
+
+vision-service-account.json
+
+.venv-*/
+*-????????????.json
+
+*.tsbuildinfo

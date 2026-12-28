@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Dark mode disabled — app is light-only */
+/* @media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+} */
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Force dark text on all form controls regardless of browser dark mode */
+input, select, textarea {
+  color: #111827 !important; /* gray-900 */
+  -webkit-text-fill-color: #111827 !important;
+}
+input::placeholder, textarea::placeholder {
+  color: #9ca3af !important; /* gray-400 */
+  -webkit-text-fill-color: #9ca3af !important;
+  opacity: 1;
+}
+
+@theme {
+  --color-indigo-50:#eff7f2;
+  --color-indigo-100:#d6ece1;
+  --color-indigo-200:#b4d9c7;
+  --color-indigo-300:#88bda7;
+  --color-indigo-400:#509d81;
+  --color-indigo-500:#23775e;
+  --color-indigo-600:#115642;
+  --color-indigo-700:#103e35;
+  --color-blue-600:#165846;
+  --color-blue-700:#123d34;
+  --color-violet-600:#164936;
+  --color-gray-900:#14362d;
+  --color-gray-100:#e2e8df;
+  --color-gray-50:#f6f8f4;
+}
+body {font-family:var(--font-geist-sans),Arial,sans-serif;font-variant-numeric:tabular-nums}
+button:not(:disabled),select {cursor:pointer}
+button:disabled {cursor:wait}
+:focus-visible {outline:3px solid #cb692d;outline-offset:3px}
+.studio {color:#113e34;background:#f8f8f1;min-height:100vh}
+.wrap {width:min(1160px,91%);margin-inline:auto}
+.studio header,.guide {border-bottom:1px solid #cdd8cd}
+.outlineLink,.primary {display:inline-flex;justify-content:center;align-items:center;gap:10px;border-radius:9px;padding:10px 16px;border:1px solid #adc0b4}
+.primary {color:white;background:#103e35;padding:15px 21px;font-size:15px;font-weight:600;border:none;gap:22px}
+.primary:hover {background:#216147}
+.outlineLink:hover {background:#e5eedf}
+.pitch {display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:4%;padding-block:clamp(48px,6vw,86px)}
+.eyebrow {display:flex;align-items:center;gap:10px;font:600 11px/1.6 var(--font-geist-mono),monospace;text-transform:uppercase;letter-spacing:.1em}
+.seedDot {width:9px;height:9px;background:#de6737;border-radius:50%}
+.pitch h1,.displayTitle {font:normal clamp(45px,5.7vw,82px)/1.02 Georgia,serif;letter-spacing:-.056em;margin:26px 0}
+.pitch em {color:#286a53}
+.lead {max-width:465px;font-size:18px;line-height:1.65;color:#466057}
+.print,.marketBanner {background-color:#103e35;background-image:url('/weave.svg');background-repeat:repeat}
+.print {padding:50px 10% 26px;border-radius:24px}
+.paper {position:relative;padding:30px;background:#fffffc;box-shadow:0 10px 28px #001d1644;border-radius:12px}
+.paper:after {position:absolute;content:"";bottom:-5px;left:0;right:0;height:10px;background:linear-gradient(135deg,#fffffc 50%,transparent 50%) 0 0/10px 10px}
+.perforation {border-top:1px dashed #aabdaf;position:relative;margin:0 -30px}
+.perforation:before,.perforation:after {content:"";position:absolute;top:-10px;background:#103e35;width:20px;height:20px;border-radius:50%;left:-10px}
+.perforation:after {left:auto;right:-10px}
+.paper button {font-size:14px;border-radius:7px;padding:7px 11px;background:#eef2ec}
+.paper button[aria-pressed=true] {background:#dafa8d;color:#103e35;font-weight:600}
+.guide {display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #cdd8cd;padding:36px 0 60px;gap:30px}
+.guide article {max-width:330px}
+.guide p {color:#52665c;font-size:14px;line-height:1.6}
+.marketBanner {color:white;padding:36px 0 44px;background-position:right;background-repeat:repeat-y}
+.marketBanner .displayTitle {font-size:clamp(38px,4vw,56px);margin:10px 0}
+.deal {padding:21px;display:flex;flex-direction:column;gap:14px;border-radius:14px;background:white;border:1px solid #d9e1d7}
+.deal:hover {border-color:#428066;box-shadow:0 4px 18px #143b2e0e}
+.deal h3 {font-size:18px;font-weight:600;line-height:1.3}
+.deal dl {border-block:1px solid #e4eae1;padding:15px 0;display:flex;justify-content:space-between;gap:6px;margin-top:auto}
+.deal dt {font-size:12px;color:#53675b}
+.deal dd {font-weight:600;margin-top:5px}
+@media(min-width:900px){.dealsList .deal {display:grid;grid-template-columns:1fr 2fr 2fr 1fr;align-items:center}.dealsList dl{border:none}}
+@media(max-width:900px){.pitch{grid-template-columns:1fr;gap:36px}.pitch h1{font-size:clamp(42px,10vw,72px)}.print{max-width:570px}.guide{grid-template-columns:1fr}.guide h2{grid-column:auto}.marketBanner{background-image:none}}
+@media(max-width:560px){.print{padding:24px 14px 16px}.paper{padding:20px 16px}.perforation{margin:0 -16px}.paper button{padding:6px;font-size:13px}.lead{font-size:16px}.pitch{padding-top:35px}.eyebrow{font-size:10px}.marketBanner{padding-top:26px}}
