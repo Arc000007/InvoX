@@ -53,9 +53,6 @@ export default function LoginPage() {
       }
 
       toast.success(`OTP sent via ${form.otp_channel}!`);
-      if (r.data.debug_otp) {
-        toast.info(`Demo OTP: ${r.data.debug_otp}`, { duration: 15000 });
-      }
       router.push(`/verify-otp?email=${encodeURIComponent(form.email)}`);
     } catch (err: unknown) {
       toast.error(getErrorMessage(err, "Login failed"));
@@ -66,12 +63,6 @@ export default function LoginPage() {
   const fillDemo = (account: typeof DEMO_ACCOUNTS[0]) => {
     setForm({ email: account.email, password: account.password, otp_channel: "email" });
   };
-
-  const channels = [
-    { value: "email", label: "Email", icon: Mail },
-    { value: "sms", label: "SMS", icon: Smartphone },
-    { value: "whatsapp", label: "WhatsApp", icon: MessageCircle },
-  ];
 
   const inputCls = "w-full px-4 py-3 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500 outline-none bg-white";
 
@@ -105,23 +96,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-2">OTP Delivery Channel</label>
-              <div className="flex gap-2">
-                {channels.map((ch) => (
-                  <button key={ch.value} type="button"
-                    onClick={() => setForm({ ...form, otp_channel: ch.value })}
-                    className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-medium border transition-colors ${
-                      form.otp_channel === ch.value
-                        ? "bg-blue-50 border-blue-300 text-blue-700"
-                        : "bg-white border-gray-200 text-gray-500 hover:bg-gray-50"
-                    }`}>
-                    <ch.icon className="w-3.5 h-3.5" /> {ch.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
+            <p className="text-sm text-gray-500">Email codes require SMTP. Demo accounts skip this step.</p>
             <button type="submit" disabled={loading}
               className="w-full py-3 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 flex items-center justify-center gap-2 transition-all">
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}

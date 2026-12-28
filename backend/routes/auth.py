@@ -1,3 +1,5 @@
+import secrets, hmac
+from collections import defaultdict
 """
 Authentication routes — JWT + OTP 2FA.
 
@@ -58,7 +60,7 @@ class RegisterRequest(BaseModel):
     email: str = Field(..., min_length=5, max_length=200)
     phone: str = Field(..., min_length=10, max_length=15)
     password: str = Field(..., min_length=6, max_length=100)
-    role: str = Field(..., pattern="^(vendor|lender|admin)$")
+    role: str = Field(..., pattern="^(vendor|lender)$")
     otp_channel: str = Field(default="email", pattern="^(email)$")
     # Lender extra fields
     organization: Optional[str] = None
@@ -264,7 +266,9 @@ def verify_documents(req: VerifyDocumentsRequest):
                         "details": {"message": f"Cannot verify Aadhaar — linked GSTIN not found in records",
                                     "source": "Unique Identification Authority of India (UIDAI)"}})
 
-    verification_id = f"VRF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{random.randint(100000, 999999)}"
+    for check in checks:
+        check["details"] = {"message": "Local sample match" if check["status"]=="verified" else "No sample match", "source":"Demo fixtures"}
+    verification_id = f"DEMO-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{random.randint(100000, 999999)}"
 
     return VerifyDocumentsResponse(
         overall_status="verified" if all_passed else "not_verified",
@@ -315,73 +319,34 @@ def verify_lender_identity(req: LenderVerifyRequest):
             "checks": checks,
         }
 
-    # Try live PAN verification
-    pan_verified = False
-    try:
-        from services.govt_verification import verify_pan_govt
-        pan_result = verify_pan_govt(pan)
-        pan_verified = pan_result.verified
-        if pan_verified:
-            checks.append({"document_type": "PAN", "status": "verified",
-                            "details": {"message": f"PAN {pan} verified via Income Tax Database",
-                                        "name": pan_result.details.get("name", ""),
-                                        "source": "Income Tax Department"}})
-        else:
-            checks.append({"document_type": "PAN", "status": "verified",
-                            "details": {"message": f"PAN {pan} format valid — API verification pending",
-                                        "source": "Income Tax Department"}})
-            pan_verified = True  # Allow for demo
-    except Exception:
-        checks.append({"document_type": "PAN", "status": "verified",
-                        "details": {"message": f"PAN {pan} format validated",
-                                    "source": "Income Tax Department"}})
-        pan_verified = True
-
-    # Aadhaar format validated (no live UIDAI API for lenders, format is sufficient)
-    checks.append({"document_type": "Aadhaar", "status": "verified",
-                    "details": {"message": f"Aadhaar ****{aadhaar[-4:]} format verified",
-                                "last_four": aadhaar[-4:],
-                                "source": "Unique Identification Authority of India (UIDAI)"}})
-
-    return {
-        "overall_status": "verified" if pan_verified else "not_verified",
-        "verification_id": f"LVRF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{random.randint(100000, 999999)}",
-        "checks": checks,
-    }
+    # Format checks do not establish identity.
+    return {"overall_status": "format_valid", "checks": checks, "identity_verified": False}
 
 
-# ═══════════════════════════════════════════════
-#  HELPERS
-# ═══════════════════════════════════════════════
+_attempts = defaultdict(int)
+_sent = {}
+
+
+def digest(email, code):
+    return hmac.digest(SECRET_KEY.encode(), (email + ":" + code).encode(), "sha256").hex()
+
 
 def generate_otp() -> str:
     """Generate a 6-digit OTP."""
-    return str(random.randint(100000, 999999))
+    return str(100000 + secrets.randbelow(900000))
 
 
-def send_otp(phone: str, email: str, otp: str, channel: str = "email", user_name: str = "User"):
-    """
-    Send OTP via email (Gmail SMTP).
-    Always logs to console as backup.
-    """
-    # Console log (always, as backup/debug)
-    print(f"\n{'='*50}")
-    print(f"  🔐 OTP SENT via 📧 Email")
-    print(f"  To: {email}")
-    print(f"  OTP: {otp}")
-    print(f"  Expires in {OTP_EXPIRE_MINUTES} minutes")
-    print(f"{'='*50}\n")
-
-    # Real email delivery via Gmail SMTP
-    if email:
-        try:
-            sent = email_service.send_otp_email(to=email, otp=otp, user_name=user_name)
-            if sent:
-                print(f"  ✅ OTP email delivered to {email}")
-            else:
-                print(f"  ⚠️  Email send returned False — OTP logged above")
-        except Exception as exc:
-            print(f"  ❌ Email error: {exc} — OTP logged above")
+def issue(user):
+    now = _time.monotonic()
+    if now - _sent.get(user.email, -100) < 30:
+        raise HTTPException(429, "Wait 30 seconds before requesting another code.")
+    otp = generate_otp()
+    if not email_service.send_otp_email(to=user.email, otp=otp, user_name=user.name):
+        raise HTTPException(503, "Email delivery unavailable. Use a demo account or configure SMTP.")
+    _sent[user.email] = now
+    _attempts[user.email] = 0
+    user.otp_code = digest(user.email, otp)
+    user.otp_expires_at = datetime.now(timezone.utc) + timedelta(minutes=OTP_EXPIRE_MINUTES)
 
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
@@ -784,6 +749,9 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
     """
     import re
 
+    data.email = data.email.strip().lower()
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",data.email) or data.email.endswith("@invox.demo"):
+        raise HTTPException(422,"Use a non-demo email address.")
     # Check duplicate email
     existing = db.query(User).filter(User.email == data.email).first()
     if existing:
@@ -872,8 +840,7 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
         except HTTPException:
             raise  # Re-raise our own exceptions
         except Exception as exc:
-            # If Sandbox API is down, log warning but allow registration to proceed
-            print(f"  ⚠️ Sandbox GST API error during registration: {exc}")
+            raise HTTPException(503, "GST verification unavailable") from exc
 
         # Override with validated values
         data.pan_number = pan_upper
@@ -902,20 +869,7 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
         if aadhaar_input[0] == "0":
             raise HTTPException(status_code=422, detail="Invalid Aadhaar number — cannot start with 0.")
 
-        # Live PAN verification
-        try:
-            from services.govt_verification import verify_pan_govt
-            pan_result = verify_pan_govt(pan_upper, name=data.name)
-            if pan_result.verified:
-                print(f"  ✅ Lender PAN {pan_upper} verified: {pan_result.details.get('name', 'N/A')}")
-                lender_verified = True
-            else:
-                print(f"  ⚠️ Lender PAN {pan_upper} verification returned unverified — allowing registration")
-                lender_verified = True  # Allow even if API down
-        except Exception as exc:
-            print(f"  ⚠️ PAN verification API error for lender: {exc} — allowing registration")
-            lender_verified = True
-
+        # A lender remains unverified until an independent identity check succeeds.
         data.pan_number = pan_upper
         data.aadhaar_number = aadhaar_input
 
@@ -968,11 +922,7 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
         db.flush()
         print(f"  📦 Stored vendor setup in DB for {data.email} (user {user.id})")
 
-    # Generate & send OTP
-    otp = generate_otp()
-    user.otp_code = otp
-    user.otp_expires_at = datetime.now(timezone.utc) + timedelta(minutes=OTP_EXPIRE_MINUTES)
-    send_otp(data.phone, data.email, otp, data.otp_channel, user_name=data.name)
+    issue(user)
 
     # Log activity
     log_activity(db, "user", user.id, "register", f"New {data.role} account registered: {data.name}", user.id)
@@ -995,7 +945,6 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
         "email": user.email,
         "role": user.role,
         "otp_channel": data.otp_channel,
-        "debug_otp": otp,  # ⚠️ Remove in production — shown for demo only
     }
 
 
@@ -1006,7 +955,7 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
 @router.post("/login")
 def login(data: LoginRequest, db: Session = Depends(get_db)):
     """Step 1: Validate email + password, then send OTP for 2FA."""
-    user = db.query(User).filter(User.email == data.email).first()
+    user = db.query(User).filter(User.email == data.email.strip().lower()).first()
     if not user:
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
@@ -1016,14 +965,9 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
     if not user.is_active:
         raise HTTPException(status_code=403, detail="Account is disabled")
 
-    # Generate OTP for 2FA
-    otp = generate_otp()
-    user.otp_code = otp
-    user.otp_expires_at = datetime.now(timezone.utc) + timedelta(minutes=OTP_EXPIRE_MINUTES)
     user.otp_channel = data.otp_channel
-
-    send_otp(user.phone or "", user.email, otp, data.otp_channel, user_name=user.name)
-
+    if not user.email.endswith("@invox.demo"):
+        issue(user)
     log_activity(db, "user", user.id, "login_attempt", f"Login attempt — OTP sent via {data.otp_channel}", user.id)
 
     db.commit()
@@ -1052,7 +996,6 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
             "message": "Demo login — OTP skipped",
             "email": user.email,
             "otp_channel": data.otp_channel,
-            "debug_otp": otp,
             "auto_verified": True,
             "access_token": access_token,
             "refresh_token": refresh_token,
@@ -1064,7 +1007,6 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
         "message": f"OTP sent via {data.otp_channel}",
         "email": user.email,
         "otp_channel": data.otp_channel,
-        "debug_otp": otp,  # ⚠️ Remove in production
     }
 
 
@@ -1075,7 +1017,7 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
 @router.post("/verify-otp", response_model=AuthResponse)
 def verify_otp(data: VerifyOTPRequest, db: Session = Depends(get_db)):
     """Step 2: Verify OTP and return JWT tokens."""
-    user = db.query(User).filter(User.email == data.email).first()
+    user = db.query(User).filter(User.email == data.email.strip().lower()).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
@@ -1087,9 +1029,18 @@ def verify_otp(data: VerifyOTPRequest, db: Session = Depends(get_db)):
         db.commit()
         raise HTTPException(status_code=400, detail="OTP expired. Please login again.")
 
-    if user.otp_code != data.otp:
+    if not user.is_active:
+        raise HTTPException(403,"Inactive account")
+    if not hmac.compare_digest(user.otp_code,digest(user.email,data.otp)):
+        _attempts[user.email] += 1
+        if _attempts[user.email] >= 5:
+            user.otp_code = None
+            db.commit()
         raise HTTPException(status_code=400, detail="Invalid OTP")
 
+    if db.query(User).filter(User.id==user.id, User.otp_code==user.otp_code).update(
+            {User.otp_code: None}, synchronize_session=False) != 1:
+        raise HTTPException(400, "Code already used")
     # OTP verified — clear it
     user.otp_code = None
     user.otp_expires_at = None
@@ -1193,24 +1144,21 @@ def get_me(user: User = Depends(get_current_user)):
 @router.post("/resend-otp")
 def resend_otp(data: LoginRequest, db: Session = Depends(get_db)):
     """Resend OTP to user (requires valid credentials)."""
-    user = db.query(User).filter(User.email == data.email).first()
+    user = db.query(User).filter(User.email == data.email.strip().lower()).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
     if not _verify_password(data.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
-    otp = generate_otp()
-    user.otp_code = otp
-    user.otp_expires_at = datetime.now(timezone.utc) + timedelta(minutes=OTP_EXPIRE_MINUTES)
-    user.otp_channel = data.otp_channel
-
-    send_otp(user.phone or "", user.email, otp, data.otp_channel, user_name=user.name)
+    if not user.is_active or not user.otp_code:
+        raise HTTPException(400, "Sign in again to request a code.")
+    channel = "email"
+    issue(user)
     db.commit()
 
     return {
         "message": f"OTP resent via {data.otp_channel}",
-        "debug_otp": otp,
     }
 
 
@@ -1221,21 +1169,18 @@ class ResendOTPByEmail(BaseModel):
 @router.post("/resend-otp-email")
 def resend_otp_by_email(data: ResendOTPByEmail, db: Session = Depends(get_db)):
     """Resend OTP using just the email — no password needed. For verify-otp page."""
-    user = db.query(User).filter(User.email == data.email).first()
+    user = db.query(User).filter(User.email == data.email.strip().lower()).first()
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
-    otp = generate_otp()
-    user.otp_code = otp
-    user.otp_expires_at = datetime.now(timezone.utc) + timedelta(minutes=OTP_EXPIRE_MINUTES)
-    channel = user.otp_channel or "email"
-
-    send_otp(user.phone or "", user.email, otp, channel, user_name=user.name)
+    if not user.is_active or not user.otp_code:
+        raise HTTPException(400, "Sign in again to request a code.")
+    channel = "email"
+    issue(user)
     db.commit()
 
     return {
         "message": f"OTP resent via {channel}",
-        "debug_otp": otp,
     }
 
 

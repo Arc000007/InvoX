@@ -18,7 +18,7 @@ class User(Base):
     role = Column(String(20), nullable=False)  # vendor, lender, admin
     vendor_id = Column(Integer, ForeignKey("vendors.id"), nullable=True)
     lender_id = Column(Integer, ForeignKey("lenders.id"), nullable=True)
-    otp_code = Column(String(6), nullable=True)
+    otp_code = Column(String(64), nullable=True)
     otp_expires_at = Column(DateTime(timezone=True), nullable=True)
     otp_channel = Column(String(20), nullable=True)  # whatsapp, sms, email
     is_verified = Column(Boolean, default=False)

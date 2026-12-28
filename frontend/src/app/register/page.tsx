@@ -68,25 +68,6 @@ export default function RegisterPage() {
 
   const allRegDocsUploaded = regDocs.aadhaar_card.uploaded && regDocs.pan_card.uploaded && regDocs.gst_certificate.uploaded;
 
-  // Listen for verification result from the verification tab tab
-  const handleMessage = useCallback((event: MessageEvent) => {
-    if (event.origin !== window.location.origin) return;
-    if (event.data?.type === "INVOX_VERIFICATION_RESULT") {
-      setVerificationResult(event.data.data);
-      setVerifying(false);
-      if (event.data.data.overall_status === "verified") {
-        toast.success("All documents verified successfully!");
-      } else {
-        toast.error("Document verification failed. Please check your details.");
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    window.addEventListener("message", handleMessage);
-    return () => window.removeEventListener("message", handleMessage);
-  }, [handleMessage]);
-
   // Reset verification when vendor fields change
   useEffect(() => {
     if (verificationResult) {
@@ -124,20 +105,19 @@ export default function RegisterPage() {
     setLenderVerifying(true);
     try {
       const r = await api.post("/auth/verify-lender-identity", { pan_number: pan, aadhaar_number: aadhaar });
-      if (r.data.overall_status === "verified") {
+      if (r.data.overall_status === "format_valid") {
         setLenderVerified(true);
         setLenderVerifyFailed(false);
-        toast.success("Identity verified successfully!");
+        toast.success("Format checked. Identity review is pending.");
       } else {
         setLenderVerifyFailed(true);
-        toast.error("Verification could not be completed — you may still proceed.");
-        setLenderVerified(true); // Allow anyway for demo
+        toast.error("Format check failed.");
+        setLenderVerified(false);
       }
     } catch {
-      // Even if API fails, allow registration for demo
-      setLenderVerified(true);
-      setLenderVerifyFailed(false);
-      toast.success("Identity verified (demo mode)");
+      setLenderVerified(false);
+      setLenderVerifyFailed(true);
+      toast.error("Format check unavailable.");
     }
     setLenderVerifying(false);
   };
@@ -150,13 +130,11 @@ export default function RegisterPage() {
 
     setVerifying(true);
 
-    // Always open the verification tab — backend will validate and show verified/not verified
-    const params = new URLSearchParams({
-      pan: form.pan_number.toUpperCase(),
-      aadhaar: form.aadhaar_number,
-      gstin: form.gstin.toUpperCase(),
-    });
-    window.open(`/verify-portal?${params.toString()}`, "_blank");
+    api.post("/auth/verify-documents", {pan_number:form.pan_number.toUpperCase(),
+      aadhaar_number:form.aadhaar_number,gstin:form.gstin.toUpperCase()})
+      .then(({data})=>setVerificationResult(data))
+      .catch(()=>toast.error("Sample check unavailable"))
+      .finally(()=>setVerifying(false));
   };
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -205,9 +183,6 @@ export default function RegisterPage() {
       }
       const r = await api.post("/auth/register", payload);
       toast.success(`Account created! OTP sent via ${form.otp_channel}`);
-      if (r.data.debug_otp) {
-        toast.info(`Demo OTP: ${r.data.debug_otp}`, { duration: 15000 });
-      }
       router.push(`/verify-otp?email=${encodeURIComponent(form.email)}`);
     } catch (err: unknown) {
       toast.error(getErrorMessage(err, "Registration failed"));
@@ -230,7 +205,7 @@ export default function RegisterPage() {
         {/* Logo */}
         <div className="text-center mb-6">
 
-          <h1>Create your account</h1>
+          <h1>Create your account</h1><p className="text-sm">Sample data only. Vendor checks match fixtures. Lender checks validate format only. Neither proves identity.</p>
         </div>
 
         <div className="bg-white rounded-2xl border shadow-sm p-8">
@@ -390,18 +365,18 @@ export default function RegisterPage() {
                   }`}
                 >
                   {lenderVerifying ? (
-                    <><Loader2 className="w-4 h-4 animate-spin" /> Verifying Identity...</>
+                    <><Loader2 className="w-4 h-4 animate-spin" /> Checking format...</>
                   ) : lenderVerified ? (
-                    <><CheckCircle2 className="w-4 h-4" /> Identity Verified ✓</>
+                    <><CheckCircle2 className="w-4 h-4" /> Format checked ✓</>
                   ) : (
-                    <><ShieldCheck className="w-4 h-4" /> Verify Identity</>
+                    <><ShieldCheck className="w-4 h-4" /> Check format</>
                   )}
                 </button>
 
                 {lenderVerified && (
                   <div className="bg-green-100 border border-green-300 rounded-lg p-2.5 text-xs text-green-700 flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span className="font-semibold">PAN &amp; Aadhaar verified — you may proceed with registration</span>
+                    <span className="font-semibold">Format accepted. Identity review pending.</span>
                   </div>
                 )}
               </div>
@@ -545,7 +520,7 @@ export default function RegisterPage() {
                   <div className="bg-green-100 border border-green-300 rounded-lg p-3 text-xs text-green-700 space-y-1">
                     <p className="font-semibold flex items-center gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      Verified Entity: {verificationResult.entity_name}
+                      Sample entity: {verificationResult.entity_name}
                     </p>
                     <p>ID: {verificationResult.verification_id} | {verificationResult.state} | GST: {verificationResult.gst_status}</p>
                   </div>

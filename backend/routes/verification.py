@@ -2,7 +2,6 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import get_db
 from models import Vendor, VerificationCheck, User
-from verification import run_full_verification
 from routes.auth import get_current_user
 import json
 
@@ -15,8 +14,9 @@ def verify_vendor(vendor_id: int, db: Session = Depends(get_db), current_user: U
     vendor = db.query(Vendor).filter(Vendor.id == vendor_id).first()
     if not vendor:
         raise HTTPException(status_code=404, detail="Vendor not found")
-    results = run_full_verification(db, vendor)
-    return results
+    if current_user.role != "admin" and current_user.vendor_id != vendor_id:
+        raise HTTPException(403,"Not your business")
+    raise HTTPException(503, "Automated verification is unavailable. Sample checks are read-only.")
 
 
 @router.get("/{vendor_id}/status")

@@ -104,7 +104,7 @@ export default function VendorVerifyPage() {
               <Shield className="w-6 h-6 text-blue-600" /> Vendor Verification
             </h1>
             <p className="text-sm text-gray-500 mt-1">
-              Review business identity, account and registration checks.
+              Sample records only. These checks do not verify a real identity.
             </p>
           </div>
           <button

@@ -94,9 +94,6 @@ function OTPContent() {
     try {
       const r = await api.post("/auth/resend-otp-email", { email });
       toast.success("OTP resent!");
-      if (r.data.debug_otp) {
-        toast.info(`Demo OTP: ${r.data.debug_otp}`, { duration: 15000 });
-      }
       setCountdown(300);
     } catch {
       toast.info("Please login again to get a new OTP");
