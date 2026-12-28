@@ -15,7 +15,12 @@ class LanguageTests(unittest.TestCase):
         self.client = TestClient(app)
         self.data = dict(amount=50000, rate=12.5, days=90, language="hi-IN", action="listen")
         sarvam.calls.clear()
-        env = patch.dict(os.environ, SARVAM_API_KEY="mock")
+        import tempfile
+        from services.usage import cache
+        cache.clear()
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        env = patch.dict(os.environ, SARVAM_MODE="live", SARVAM_LEDGER=tmp.name+"/test.db", SARVAM_API_KEY="mock")
         env.start()
         self.addCleanup(env.stop)
         post = patch.object(httpx.AsyncClient, "post")
@@ -54,7 +59,7 @@ class LanguageTests(unittest.TestCase):
         self.post.return_value = self.reply()
         self.assertEqual(self.client.post("/api/sarvam/terms", json=self.data).status_code, 502)
         os.environ["SARVAM_API_KEY"] = ""
-        self.assertEqual(self.client.post("/api/sarvam/terms", json=self.data).status_code, 503)
+        self.assertEqual(self.client.post("/api/sarvam/terms", json=self.data).json()["offline"], True)
 
     def test_local_read_without_key(self):
         os.environ["SARVAM_API_KEY"] = ""

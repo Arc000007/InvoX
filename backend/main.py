@@ -87,7 +87,16 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
-app.include_router(sarvam_router, dependencies=[Depends(get_current_user)])
+from services.usage import actor
+
+async def sarvam_user(user=Depends(get_current_user)):
+    token=actor.set(user.id)
+    try:
+        yield
+    finally:
+        actor.reset(token)
+
+app.include_router(sarvam_router, dependencies=[Depends(sarvam_user)])
 app.include_router(vendor_router)
 app.include_router(verification_router)
 app.include_router(invoice_router)

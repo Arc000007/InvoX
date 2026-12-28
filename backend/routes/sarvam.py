@@ -1,5 +1,6 @@
 """Opt-in language tools for marketplace listings."""
 import os
+from services.usage import live, metered
 from collections import deque
 from time import monotonic
 from typing import Literal
@@ -14,6 +15,16 @@ calls = deque()
 
 
 async def request(path, field, **kwargs):
+    if not live():
+        raise HTTPException(503,"Live language tools require an enabled server key.")
+    data = kwargs.get("json", {})
+    size = len(data.get("input",data.get("text","")))
+    cost = {"translate":size*.002, "transliterate":size*.002, "text-to-speech":size*.003,
+            "speech-to-text":.49, "v2/dictate":.50, "v2/systemone":.01, "v2/chat/completions":.1}[path]
+    return await metered(path, kwargs, cost, lambda: send(path,field,**kwargs), "files" not in kwargs)
+
+
+async def send(path, field, **kwargs):
     key = os.getenv("SARVAM_API_KEY")
     if not key:
         raise HTTPException(503, "Sarvam is not configured on this server.")
@@ -30,12 +41,16 @@ async def request(path, field, **kwargs):
                 headers={"api-subscription-key": key}, **kwargs)
             response.raise_for_status()
             result = response.json()[field]
+            if field == "choices":
+                result = result[0]["message"]["content"]
+            if field == "answers":
+                return result["support"]["noul"]
             if field == "audios":
                 result = result[0] if isinstance(result, list) and result else None
             if not isinstance(result, str) or not result.strip():
                 raise ValueError()
             return result.strip()
-    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+    except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
         raise HTTPException(502, "Sarvam could not process this request. Try again.") from None
 
 
@@ -54,7 +69,7 @@ async def terms(data: Terms):
             f"The maximum annual interest rate is {data.rate} percent. "
             f"The repayment period is {data.days} days.")
     lang = data.language
-    if data.action == "read" and not os.getenv("SARVAM_API_KEY"):
+    if not live():
         amount, rate, days = str(data.amount).removesuffix(".0"), str(data.rate).removesuffix(".0"), data.days
         templates = {
             "hi-IN": f"व्यवसाय ने ₹{amount} का अनुरोध किया है। अधिकतम वार्षिक ब्याज दर {rate}% है। भुगतान की अवधि {days} दिन है।",
@@ -62,8 +77,11 @@ async def terms(data: Terms):
             "ta-IN": f"நிறுவனம் ₹{amount} கோரியுள்ளது. அதிகபட்ச ஆண்டு வட்டி விகிதம் {rate}%. திருப்பிச் செலுத்தும் காலம் {days} நாட்கள்.",
             "en-IN": text,
         }
-        if lang in templates:
-            return {"text": templates[lang], "offline": True}
+        sample = {"mr-IN":"Vyavasayane", "hi-IN":"Vyavasaay ne", "ta-IN":"Niruvanam"}
+        return {"text":templates.get(lang,text), "offline":True,
+                "roman":f"{sample.get(lang,'Sample')} • INR {amount} • {rate}% • {days} days" if data.action=="roman" else None,
+                "notice":"Audio simulated. Live playback requires a key." if data.action=="listen" else
+                         "Local example" if lang in templates else "English fallback. Translation requires live mode."}
     if lang != "en-IN":
         text = await request("translate", "translated_text", json={
             "input": text, "model": "sarvam-translate:v1",
@@ -87,6 +105,8 @@ async def search(file: UploadFile = File(...)):
     audio = await file.read(2_000_001)
     if not audio or len(audio) > 2_000_000:
         raise HTTPException(413, "Choose a nonempty recording up to 2 MB.")
+    if not live():
+        return {"query":"Pune","mock":True}
     query = await request("speech-to-text", "transcript",
                           files={"file": ("search." + mime.split("/")[1], audio, mime)},
                           data={"model": "saaras:v3", "mode": "translate"})
