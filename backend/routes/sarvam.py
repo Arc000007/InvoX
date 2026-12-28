@@ -214,3 +214,57 @@ async def voice_session(org:str,workspace:str,app:str):
         return JSONResponse(data,headers={"Cache-Control":"no-store"})
     except (httpx.HTTPError,ValueError):
         raise HTTPException(502,"Agent session unavailable") from None
+
+
+from fastapi import Depends
+from routes.auth import get_current_user
+from services.usage import ledger
+
+
+@router.get("/status")
+def status(user=Depends(get_current_user)):
+    enabled=live()
+    cfg=agent_config()
+    return {"live":enabled,"agent":cfg if enabled and all(cfg.values()) else None,
+            "cowork":bool(enabled and os.getenv("COWORK_URL") and os.getenv("COWORK_TOKEN")),
+            **ledger(admin=user.role=="admin")}
+
+
+@router.post("/brief")
+async def brief(user=Depends(get_current_user)):
+    import hashlib,json
+    from datetime import datetime,timezone
+    from database import SessionLocal
+    from models import MarketplaceListing
+    from sqlalchemy import func
+    if user.role!="admin":
+        raise HTTPException(403,"Admin only")
+    with SessionLocal() as db:
+        counts=dict(db.query(MarketplaceListing.listing_status,func.count()).group_by(MarketplaceListing.listing_status).all())
+    event={"day":datetime.now(timezone.utc).date().isoformat(),"listing_counts":counts}
+    url=os.getenv("COWORK_URL","")
+    token=os.getenv("COWORK_TOKEN")
+    if not live() or not url or not token:
+        return {"mock":True,**event,"summary":f"Review {counts.get('open',0)} open requests and {counts.get('defaulted',0)} defaulted listings."}
+    if not url.startswith("https://"):
+        raise HTTPException(503,"Cowork requires an HTTPS trigger.")
+    identity=hashlib.sha256(json.dumps(event,sort_keys=True).encode()).hexdigest()
+    async def send_event():
+        async with httpx.AsyncClient(timeout=12) as client:
+            res=await client.post(url,json=event,headers={"Authorization":"Bearer "+token,"Idempotency-Key":identity})
+            res.raise_for_status()
+            return {"mock":False,**event,"summary":"Accepted. Review the agent run in Cowork."}
+    try:
+        return await metered("cowork",identity,float(os.getenv("COWORK_RESERVE","5")),send_event)
+    except httpx.HTTPError:
+        raise HTTPException(502,"Cowork trigger failed. Check the agent deployment.") from None
+
+
+@router.post("/onboarding")
+async def onboarding():
+    script="Welcome to InvoX. Open the marketplace, choose a business, and review the amount, annual rate and repayment period. Check the original figures before making an offer."
+    if not live():
+        return {"mock":True,"text":script}
+    audio=await request("text-to-speech","audios",json={"text":script,"target_language_code":"en-IN",
+                        "speaker":"shubh","model":"bulbul:v3","output_audio_codec":"wav"})
+    return {"mock":False,"text":script,"audio":audio}

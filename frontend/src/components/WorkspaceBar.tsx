@@ -22,7 +22,7 @@ export default function WorkspaceBar() {
     ...(vendor ? [["Invoices", vendor + "/invoices"], ["Repayments", vendor + "/repayments"],
       ["Negotiations", vendor + "/negotiations"], ["Profile", vendor], ["Verification", vendor + "/verify"]] : []),
     ...(user.role === "admin" ? [["Vendors", "/vendor/list"]] : []),
-    ["Marketplace", "/marketplace"], ["Messages", "/chat"],
+    ["Marketplace", "/marketplace"], ["Messages", "/chat"], ["AI tools", "/tools"],
   ] : [["Sign in", "/login"], ["Register", "/register"]];
   const close = () => { if (menu.current) menu.current.open = false; };
   const item = ([label, href]: string[]) => <Link key={label} href={href}
