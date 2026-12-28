@@ -1,0 +1,91 @@
+# InvoX
+
+**Invoice financing in Indian languages**  
+[Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon) · Open Initiative
+
+A supplier in Pune has a ₹1,95,880 invoice and needs ₹1,56,704 in working capital. A lender reviewing that request can check the annual rate and repayment period in Marathi, switch to Latin letters or listen to the terms while comparing the original figures.
+
+![InvoX home page with a Marathi invoice example](docs/home.png)
+
+[Run locally](#run-locally) · [Demo walkthrough](#try-the-pune-listing) · [Sarvam integration](#how-sarvam-fits) · [Test coverage](#verification)
+
+## Try the Pune listing
+
+1. On the home page, switch the sample between Marathi, Hindi, Tamil and English. These four examples are built in.
+2. Choose **Try lender demo**. InvoX loads eight sample listings and signs you into a local demo account.
+3. Type **Pune**, or use **Voice search** and say “पुणे” with a Sarvam key configured. The search field stays editable.
+4. Select **Review terms** on Pawar Auto Components. Choose **मराठी** and **Read**. Check the requested amount, 15% maximum annual interest rate and 90-day term against the original listing.
+5. With a key, try **Show in Latin letters** or **Get audio**. The Pune example is fully funded. Select **Open** in the marketplace to explore requests still accepting offers.
+
+![The invoice marketplace with funding status, rates and terms](docs/marketplace.png)
+
+The requested amount can be smaller than the invoice value. Funding progress uses the requested amount. In the Pune example, raising ₹1,56,704 covers the full request.
+
+![A Marathi summary next to the original financing figures](docs/terms.png)
+
+<details>
+<summary>Sign-in and mobile previews</summary>
+
+![Sign-in and demo account selection](docs/login.png)
+
+| Home | Marketplace | Terms |
+| --- | --- | --- |
+| ![Tamil example](docs/mobile.png) | ![Mobile results](docs/marketplace-mobile.png) | ![Mobile terms](docs/terms-mobile.png) |
+
+</details>
+
+## How Sarvam fits
+
+The hackathon work adds voice search, multilingual summaries and a new lender experience to the existing InvoX financing platform. The [browser controls](frontend/src/components/ListingLanguage.tsx) call [authenticated FastAPI routes](backend/routes/sarvam.py). The subscription key stays on the server.
+
+| User action | Sarvam service | Input |
+| --- | --- | --- |
+| Search by voice | Saaras v3 in translation mode | Up to seven seconds of speech, returned as English search text |
+| Read in another language | Sarvam Translate v1 | A sentence containing only the amount, maximum annual rate and repayment days |
+| Read in Latin letters | Transliteration | The translated summary |
+| Listen | Bulbul v3 | The summary in the selected language |
+
+The language menu offers Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. English skips translation. Audio and transliteration in other languages each request a fresh translation first.
+
+**Without a key**, typed search and local text templates work in the demo. The templates cover English, Hindi, Marathi and Tamil and carry a visible local label. They make no provider calls. Live voice input, Latin-script conversion, audio and the other translation languages require a key.
+
+## Run locally
+
+Use Python 3.12, Node.js 22 and npm. Start in the repository root. These commands are for macOS or Linux.
+
+**1. Start FastAPI** in a fresh checkout.
+
+```sh
+cd backend
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -c 'import secrets; print("JWT_SECRET_KEY=" + secrets.token_hex(32)); print("INVOX_PAY_SECRET=" + secrets.token_hex(32))' >> .env
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+Generate the two local secrets once. To enable live speech and translation, set `SARVAM_API_KEY` in `backend/.env` using a key from [Indus](https://indus.sarvam.ai/) and restart the API. Keep the key out of frontend settings.
+
+**2. Start Next.js** in a second terminal from the repository root.
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000) and choose **Try lender demo**. Use localhost or HTTPS for microphone access. If the API is running on a different port, set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` to the API base URL including `/api`.
+
+## Verification
+
+| Check | Command or scope |
+| --- | --- |
+| Backend | Run `python -m unittest test_sarvam` in the activated backend environment. Six tests cover mocked provider calls, invalid uploads, errors and local templates. |
+| Frontend | Run `npm run build` in `frontend` for a production build and TypeScript checks. |
+| Browser | Local Chrome walkthrough with demo login, eight listings, Pune filtering and a Marathi summary at desktop and phone widths. |
+
+The screenshots use local data. Live Sarvam output, pronunciation and microphone capture still need testing with a key.
+
+## Demo boundaries
+
+Run this prototype locally with synthetic records. Shared demo credentials, simulated verification and database seed/reset routes make this configuration unsuitable for public deployment. The language tools do not submit offers or transfer funds. Compare translations with the original figures before taking any action.
