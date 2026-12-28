@@ -10,14 +10,25 @@ const languages = {
   gu: "ગુજરાતી", kn: "ಕನ್ನಡ", ml: "മലയാളം", pa: "ਪੰਜਾਬੀ", od: "ଓଡ଼ିଆ", en: "English",
 };
 
-type Listing = Pick<MarketplaceBrowseItem, "requested_amount" | "max_interest_rate" | "repayment_period_days">;
-type Summary = { offline?: boolean; text: string; roman?: string; audio?: string };
+type Listing = Pick<MarketplaceBrowseItem, "id" | "requested_amount" | "max_interest_rate" | "repayment_period_days">;
+type Summary = { notice?: string; offline?: boolean; text: string; roman?: string; audio?: string };
 
 export function ListingLanguage({ listing }: { listing: Listing }) {
   const [language, setLanguage] = useState("hi-IN");
   const [summary, setSummary] = useState<Summary>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  const [question, ask] = useState("");
+  async function answer() {
+    setBusy(true);
+    setError("");
+    setSummary(undefined);
+    try {
+      const {data} = await api.post("/sarvam/explain", {listing:listing.id, question});
+      setSummary({text:data.text,offline:data.mock});
+    } catch(e) {setError(getErrorMessage(e));} finally {setBusy(false);}
+  }
 
   async function explain(action: "read" | "listen" | "roman") {
     setSummary(undefined);
@@ -49,10 +60,17 @@ export function ListingLanguage({ listing }: { listing: Listing }) {
         {language !== "en-IN" && <button onClick={() => explain("roman")} className="text-indigo-700">Show in Latin letters</button>}
         <button onClick={() => explain("listen")} className="flex items-center gap-1 text-indigo-700"><Volume2 size={16}/> Get audio</button>
       </fieldset>
+      <div className="flex gap-2 mb-3 flex-wrap">
+        <input className="border px-4 py-3 flex-1 min-w-48" aria-label="Question" maxLength={400}
+          value={question} onChange={e=>ask(e.target.value)} placeholder="What does the annual rate mean?" />
+        <button className="primary" disabled={busy || question.trim().length<3} onClick={answer}>Explain terms</button>
+      </div>
+      <p className="text-xs">Prism and Sarvam 105B receive your question and listing figures in live mode. Exclude personal information.</p>
       <div aria-live="polite" className="space-y-2 leading-7">
         {busy && <p>Preparing summary…</p>}
         {error && <p className="text-red-700">{error}</p>}
         {summary?.offline && <p className="eyebrow">Local template · No API call</p>}
+        {summary?.notice && <p>{summary.notice}</p>}
         {summary && <p className="text-lg" lang={language}>{summary.text}</p>}
         {summary?.roman && <p className="text-gray-600">{summary.roman}</p>}
         {summary?.audio && <audio controls className="w-full" src={"data:audio/wav;base64," + summary.audio}/>}
@@ -61,7 +79,7 @@ export function ListingLanguage({ listing }: { listing: Listing }) {
   );
 }
 
-export function VoiceSearch({ onQuery }: { onQuery: (value: string) => void }) {
+export function VoiceSearch({ onQuery, dictate=false }: { dictate?:boolean; onQuery: (value: string) => void }) {
   const recorder = useRef<MediaRecorder | null>(null);
   const [phase, setPhase] = useState("idle");
   const [error, setError] = useState("");
@@ -93,8 +111,9 @@ export function VoiceSearch({ onQuery }: { onQuery: (value: string) => void }) {
         const body = new FormData();
         body.append("file", new Blob(chunks, { type: mic.mimeType }), "search");
         try {
-          const result = await api.post("/sarvam/search", body, { headers: { "Content-Type": "multipart/form-data" } });
+          const result = await api.post("/sarvam/search?dictate="+dictate, body, { headers: { "Content-Type": "multipart/form-data" } });
           onQuery(result.data.query);
+          if(result.data.mock) setError("Sample response · audio was not transcribed");
         } catch (err) {
           setError(getErrorMessage(err, "Could not hear that. Try typing the city."));
         } finally {
@@ -111,10 +130,10 @@ export function VoiceSearch({ onQuery }: { onQuery: (value: string) => void }) {
     }
   }
 
-  return <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-white">
+  return <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
     <button disabled={phase === "waiting"} onClick={record} className="flex items-center gap-2 rounded-full bg-white/15 px-3 py-2 font-semibold hover:bg-white/25">
-      {phase === "recording" ? <><Square size={14}/> Stop and search</> : <><Mic size={14}/>{phase === "waiting" ? "Please wait…" : "Voice search"}</>}
+      {phase === "recording" ? <><Square size={14}/> Stop and search</> : <><Mic size={14}/>{phase === "waiting" ? "Please wait…" : dictate ? "Dictate note" : "Voice search"}</>}
     </button>
-    <span role="status">{error || "Say a city or category. Up to 7 seconds of audio goes to Sarvam."}</span>
+    <span role="status">{error || (dictate ? "Record a seven-second note. Live mode sends audio to Sarvam." : "Say a city or category. Mock mode returns Pune. Live mode sends up to seven seconds to Sarvam.")}</span>
   </div>;
 }

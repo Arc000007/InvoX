@@ -98,7 +98,7 @@ async def terms(data: Terms):
 
 
 @router.post("/search")
-async def search(file: UploadFile = File(...)):
+async def search(file: UploadFile = File(...), dictate: bool = False):
     mime = (file.content_type or "").split(";")[0]
     if mime not in {"audio/webm", "audio/mp4", "audio/wav", "audio/mpeg", "audio/ogg"}:
         raise HTTPException(415, "Unsupported recording format.")
@@ -106,7 +106,10 @@ async def search(file: UploadFile = File(...)):
     if not audio or len(audio) > 2_000_000:
         raise HTTPException(413, "Choose a nonempty recording up to 2 MB.")
     if not live():
-        return {"query":"Pune","mock":True}
+        return {"query":"Please confirm the repayment date." if dictate else "Pune","mock":True}
+    if dictate:
+        note=await request("v2/dictate","text", files={"file":("note."+mime.split("/")[1],audio,mime)})
+        return {"query":note}
     query = await request("speech-to-text", "transcript",
                           files={"file": ("search." + mime.split("/")[1], audio, mime)},
                           data={"model": "saaras:v3", "mode": "translate"})
