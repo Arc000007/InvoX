@@ -21,7 +21,7 @@ class LoginTest(unittest.TestCase):
             self.assertNotIn("debug_otp",response)
             self.assertNotEqual(user.otp_code,code)
             with self.assertRaises(HTTPException):
-                auth.verify_otp(auth.VerifyOTPRequest(email=email,otp="000000"),db)
+                auth.verify_otp(auth.VerifyOTPRequest(email=email,otp="000000" if code!="000000" else "111111"),db)
             data=auth.VerifyOTPRequest(email=email,otp=code)
             self.assertTrue(auth.verify_otp(data,db).access_token)
             with self.assertRaises(HTTPException):

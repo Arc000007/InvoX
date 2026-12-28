@@ -5,7 +5,8 @@ from unittest.mock import patch
 import httpx
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from routes import sarvam
+with patch.dict(os.environ, JWT_SECRET_KEY="test-only"):
+    from routes import sarvam
 
 
 class LanguageTests(unittest.TestCase):
@@ -69,3 +70,51 @@ class LanguageTests(unittest.TestCase):
             for value in ["50000", "12.5", "90"]:
                 self.assertIn(value, response.json()["text"])
         self.post.assert_not_called()
+
+    def test_disabled_by_default(self):
+        os.environ["SARVAM_MODE"]="mock"
+        for action in ("listen","roman","read"):
+            self.assertTrue(self.client.post("/api/sarvam/terms",json=dict(self.data,action=action)).json()["offline"])
+        self.assertTrue(self.client.post("/api/sarvam/onboarding").json()["mock"])
+        self.assertTrue(self.client.post("/api/sarvam/search?dictate=true",files={"file":("a.wav",b"x","audio/wav")}).json()["mock"])
+        self.assertTrue(self.client.post("/api/sarvam/document",files={"file":("a.pdf",b"%PDF","application/pdf")}).json()["mock"])
+        self.post.assert_not_called()
+
+    def test_cache_and_limit(self):
+        self.post.return_value=self.reply(translated_text="नमस्ते")
+        os.environ["SARVAM_DAILY_LIMIT"]="0.4"
+        data=dict(self.data,action="read")
+        for _ in range(2):
+            self.assertEqual(self.client.post("/api/sarvam/terms",json=data).status_code,200)
+        self.assertEqual(self.client.post("/api/sarvam/terms",json=dict(data,days=42)).status_code,429)
+        self.post.assert_called_once()
+
+    def test_admin_and_agent(self):
+        from types import SimpleNamespace
+        user=SimpleNamespace(role="vendor")
+        self.client.app.dependency_overrides[sarvam.get_current_user]=lambda:user
+        self.assertEqual(self.client.post("/api/sarvam/brief").status_code,403)
+        self.assertEqual(self.client.get("/api/sarvam/orgs/test/workspaces/test/apps/test/url").status_code,403)
+        self.assertIsNone(self.client.get("/api/sarvam/status").json()["remaining"])
+
+    def test_provider_contracts(self):
+        from unittest.mock import MagicMock
+        from types import SimpleNamespace
+        self.post.side_effect=[self.reply(answers={"support":{"noul":.1}}),
+            self.reply(choices=[{"message":{"content":"Example answer"}}]),self.reply(text="Note")]
+        db=MagicMock()
+        db.return_value.__enter__.return_value.get.return_value=SimpleNamespace(requested_amount=100,max_interest_rate=8,repayment_period_days=90)
+        with patch("database.SessionLocal",db):
+            response=self.client.post("/api/sarvam/explain",json={"listing":1,"question":"Explain the rate"})
+            self.assertEqual(response.json()["text"],"Example answer")
+        self.assertEqual(self.client.post("/api/sarvam/search?dictate=true",files={"file":("a.wav",b"x","audio/wav")}).json()["query"],"Note")
+
+    def test_document_client(self):
+        from types import SimpleNamespace
+        with patch("sarvamai.SarvamAI") as sdk:
+            doc=sdk.return_value.doc_ai
+            doc.get_status.return_value.status="completed"
+            doc.get_results.return_value=SimpleNamespace(result={"total_amount":30})
+            res=self.client.post("/api/sarvam/document",files={"file":("a.jpg",b"\xff\xd8test","image/jpeg")})
+            self.assertEqual(res.json()["fields"]["total_amount"],30)
+            doc.extract.assert_called_once()

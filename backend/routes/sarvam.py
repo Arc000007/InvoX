@@ -150,7 +150,7 @@ def extract_invoice(blob, mime):
     props["total_amount"]={"type":"number","description":"Invoice total including taxes in INR"}
     suffix={"image/jpeg":"jpg","image/png":"png","application/pdf":"pdf"}[mime]
     job=client.doc_ai.extract(file=[("invoice."+suffix,blob,mime)],
-        schema=json.dumps({"type":"object","properties":props}),language="en-IN")
+        mode="basic", schema=json.dumps({"type":"object","properties":props}),language="en-IN")
     for _ in range(16):
         state=client.doc_ai.get_status(job_id=job.job_id).status
         if state=="completed":

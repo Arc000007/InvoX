@@ -379,7 +379,7 @@ def get_current_user(authorization: Optional[str] = Header(None), db: Session = 
         raise HTTPException(status_code=401, detail="Token expired or invalid")
 
     user = db.query(User).filter(User.id == int(user_id)).first()
-    if not user or not user.is_active:
+    if not user or not user.is_active or not user.is_verified:
         raise HTTPException(status_code=401, detail="User not found or inactive")
     return user
 
@@ -1103,7 +1103,7 @@ def refresh_token(data: RefreshRequest, db: Session = Depends(get_db)):
         raise HTTPException(status_code=401, detail="Invalid or expired refresh token")
 
     user = db.query(User).filter(User.id == int(user_id)).first()
-    if not user or not user.is_active:
+    if not user or not user.is_active or not user.is_verified:
         raise HTTPException(status_code=401, detail="User not found")
 
     token_data = {"sub": str(user.id), "role": user.role, "email": user.email}

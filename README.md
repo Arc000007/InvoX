@@ -53,9 +53,27 @@ The hackathon work adds voice search, multilingual summaries and a new lender ex
 | Read in Latin letters | Transliteration | The translated summary |
 | Listen | Bulbul v3 | The summary in the selected language |
 
-The language menu offers Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. English skips translation. Audio and transliteration in other languages each request a fresh translation first.
+| Ask about the annual rate | Prism and Sarvam 105B via [Token Factory](https://docs.sarvam.ai/api/token-factory) | Prism screens support questions before the model receives listing figures |
+| Draft a note | Dictate | Short recording, editable before copying |
+| Review an invoice | [Document AI](https://docs.sarvam.ai/api/api-guides-tutorials/document-ai/how-to/extract) | PNG, JPEG or PDF up to 5 MB and three pages. No automatic submission |
+| Ask for help | [Voice Agents](https://docs.sarvam.ai/voice-agents/deploy/sdks/web) | User starts a browser call with a configured agent |
+| Prepare a guide | Bulbul narration | Fixed onboarding text. No [Content Studio](https://docs.sarvam.ai/creative/studio-overview) project is created |
+| Preview a daily brief | [Cowork](https://docs.sarvam.ai/managed-agents/features/triggers) | Admin only. UTC date and aggregate listing counts |
 
-**Without a key**, typed search and local text templates work in the demo. The templates cover English, Hindi, Marathi and Tamil and carry a visible local label. They make no provider calls. Live voice input, Latin-script conversion, audio and the other translation languages require a key.
+### Try AI tools
+
+Open **AI tools** after signing in. Upload a sample invoice, prepare the guide and preview voice support. In mock mode the extracted fields are fixtures unrelated to the file. Voice support is scripted and narration returns text only. Sign in as **Platform Admin** to preview the daily brief and view shared usage.
+
+![AI tools in mock mode](docs/tools.png)
+
+### Enable live calls later
+
+Mock mode is the default. For a local test, use the variable names in [backend/.env.example](backend/.env.example). Set `SARVAM_API_KEY` and `SARVAM_MODE=live` in the private backend .env file, then restart FastAPI without shell overrides. Check the mode on AI tools before uploading data. Only use synthetic documents and recordings. Set `SARVAM_MODE=mock` to return to previews or `SARVAM_DISABLED=1` to pause the tools. Restart after changes.
+
+- Voice Agents needs a deployed app and its organization, workspace and app IDs. Supply `SARVAM_VOICE_KEY` if the deployment uses a separate key.
+- Cowork needs an HTTPS trigger URL and bearer token. Without these the brief remains a preview.
+- For real email challenges configure both Gmail settings. Demo users bypass OTP. PAN format checks and sample verification results cannot establish identity.
+- Local estimates default to ₹10 per user per UTC day, ₹25 across users per UTC day and ₹700 over the ledger lifetime. Repeated eligible requests reuse cached results for 15 minutes. Failed attempts count toward estimates. These limits do not enforce the provider balance. Check actual charges in Indus before raising them.
 
 ## Run locally
 
@@ -72,7 +90,7 @@ python -c 'import secrets; print("JWT_SECRET_KEY=" + secrets.token_hex(32)); pri
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Generate the two local secrets once. To enable live speech and translation, set `SARVAM_API_KEY` in `backend/.env` using a key from [Indus](https://indus.sarvam.ai/) and restart the API. Keep the key out of frontend settings.
+Generate the two local secrets once. Keep the key and secrets out of frontend settings.
 
 **2. Start Next.js** in a second terminal from the repository root.
 
@@ -88,9 +106,9 @@ Open [localhost:3000](http://localhost:3000) and choose **Try lender demo**. Use
 
 | Check | Command or scope |
 | --- | --- |
-| Backend | Run `python -m unittest test_sarvam` in the activated backend environment. Six tests cover mocked provider calls, invalid uploads, errors and local templates. |
+| Backend | Run `python -m unittest test_login test_sarvam` in the activated backend environment. Twelve tests cover email challenges, budget limits, mocked provider calls, invalid uploads, errors and local templates. |
 | Frontend | Run `npm run build` in `frontend` for a production build and TypeScript checks. |
-| Browser | Local Chrome checks at 1440 px and 390 px cover all 21 routes in light and dark modes, including the document review entry screen. These checks cover rendered screens, not every transaction or form submission. |
+| Browser | Local Chrome checks at 1440 px and 390 px cover the original 21 routes in light and dark modes, including the document review entry screen. These checks cover rendered screens, not every transaction or form submission. |
 
 The screenshots use local data. Live Sarvam output, pronunciation and microphone capture still need testing with a key.
 
