@@ -19,5 +19,5 @@ requests
 razorpay
 google-cloud-vision
 
-sarvamai>=0.1.53
+sarvamai==0.1.52
 pypdf>=5

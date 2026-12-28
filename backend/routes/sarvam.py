@@ -191,3 +191,26 @@ async def document(file: UploadFile = File(...)):
     except Exception:
         raise HTTPException(502,"Extraction incomplete. Check Indus jobs before retrying.") from None
     return {"fields":fields,"mock":False}
+
+
+def agent_config():
+    return {k:os.getenv("SARVAM_"+k.upper(),"") for k in ("org_id","workspace_id","app_id")}
+
+
+@router.get("/orgs/{org}/workspaces/{workspace}/apps/{app}/url")
+async def voice_session(org:str,workspace:str,app:str):
+    from fastapi.responses import JSONResponse
+    config=agent_config()
+    if not live() or not all(config.values()) or [org,workspace,app]!=list(config.values()):
+        raise HTTPException(403,"Voice agent not configured")
+    async def sign():
+        async with httpx.AsyncClient(timeout=12) as client:
+            response=await client.get(f"https://apps.sarvam.ai/api/app-runtime/orgs/{org}/workspaces/{workspace}/apps/{app}/url",
+                params={"interaction_type":"call"}, headers={"X-API-Key":os.getenv("SARVAM_VOICE_KEY") or os.environ["SARVAM_API_KEY"]})
+            response.raise_for_status()
+            return response.json()
+    try:
+        data=await metered("voice-agent",None,3.50,sign,False)
+        return JSONResponse(data,headers={"Cache-Control":"no-store"})
+    except (httpx.HTTPError,ValueError):
+        raise HTTPException(502,"Agent session unavailable") from None
