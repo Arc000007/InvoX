@@ -23,7 +23,7 @@ export default function WorkspaceBar() {
       ["Negotiations", vendor + "/negotiations"], ["Profile", vendor], ["Verification", vendor + "/verify"]] : []),
     ...(user.role === "admin" ? [["Vendors", "/vendor/list"]] : []),
     ["Marketplace", "/marketplace"], ["Messages", "/chat"], ["AI tools", "/tools"],
-  ] : [["Sign in", "/login"], ["Register", "/register"]];
+  ] : process.env.NEXT_PUBLIC_DEMO === "1" ? [["Sign in", "/login"]] : [["Sign in", "/login"], ["Register", "/register"]];
   const close = () => { if (menu.current) menu.current.open = false; };
   const item = ([label, href]: string[]) => <Link key={label} href={href}
     aria-current={path === href ? "page" : undefined} onClick={close}>{label}</Link>;

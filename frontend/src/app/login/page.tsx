@@ -96,18 +96,18 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <p className="text-sm text-gray-500">Email codes require SMTP. Demo accounts skip this step.</p>
+            <p className="text-sm text-gray-500">Choose a sample account below to sign in without an email code.</p>
             <button type="submit" disabled={loading}
               className="w-full py-3 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 flex items-center justify-center gap-2 transition-all">
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-              {loading ? "Sending OTP..." : "Sign In"}
+              {loading ? "Signing in…" : "Sign In"}
             </button>
           </form>
 
-          <div className="mt-6 text-center text-sm text-gray-500">
+          {process.env.NEXT_PUBLIC_DEMO !== "1" && <div className="mt-6 text-center text-sm text-gray-500">
             Don&apos;t have an account?{" "}
             <Link href="/register" className="text-blue-600 font-medium hover:text-blue-700">Create account</Link>
-          </div>
+          </div>}
         </div>
 
         <div className="bg-white border border-gray-100 rounded-2xl p-6 sm:p-8">

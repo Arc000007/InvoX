@@ -5,3 +5,7 @@ node_modules/
 *.md
 .DS_Store
 Thumbs.db
+
+.env*
+*.pem
+*.key

@@ -30,3 +30,8 @@ token.json
 credentials.json
 vision-service-account.json
 *-????????????.json
+
+uploads/
+*.db-*
+*.pem
+*.key

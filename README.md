@@ -9,6 +9,15 @@ A supplier in Pune has a ₹1,95,880 invoice and needs ₹1,56,704 in working ca
 
 [Run locally](#run-locally) · [Demo walkthrough](#try-the-pune-listing) · [Sarvam integration](#how-sarvam-fits) · [Test coverage](#verification)
 
+## Judge walkthrough
+
+Use the isolated preview below. Sign in with the account buttons. No credentials, paid services or external agent deployments are needed for the preview.
+
+1. Choose **Try lender demo**. Search for Pune, open Pawar Auto Components and compare the Marathi summary with the listing. Ask what the annual rate means.
+2. In **AI tools**, select the [synthetic invoice](docs/sample-invoice.pdf). Expect SAMPLE-42, Sample Tools and INR 12,500. The missing due date requires review. The mock returns fixed fields regardless of the upload.
+3. Try **Preview Hindi dub**, **Prepare guide** and **Preview voice support**. These show scripted results. Voice search and dictation ask for microphone access and return fixed text. Check that estimated usage remains zero.
+4. Choose a vendor from the login page to review invoices. Then choose Admin and preview the Cowork brief under **AI tools**. Only this role sees the aggregate brief.
+
 ## Appearance and navigation
 
 Use the sun, display or moon in the top bar to select **Light**, **System** or **Dark**. System follows your device and is the default. Your browser remembers an explicit selection across visits. On a phone, open the role menu to reach the other screens.
@@ -88,6 +97,25 @@ Mock mode is the default. For a local test, use the variable names in [backend/.
 
 Use Python 3.12, Node.js 22 and npm. Start in the repository root. These commands are for macOS or Linux.
 
+### Isolated hackathon preview
+
+From a fresh checkout, install dependencies once and run the local launcher.
+
+```sh
+python3.12 -m venv backend/.venv
+backend/.venv/bin/python -m pip install -r backend/requirements.txt
+(cd frontend && npm ci)
+./preview.sh
+```
+
+Open [the local preview](http://127.0.0.1:3210) after the checks pass. The launcher uses ports 3210 and 18374. Press Ctrl+C to stop. It builds in a temporary directory and starts a separate API with fresh SQLite records and session keys. Sign in again after restarting. The launcher forces mock mode even if a live key exists. Do not use real files or account details.
+
+The native launcher is the tested path. The optional Docker Compose configuration passed syntax validation, but the container build remains unverified. For Docker Compose, stop the native preview first. Run `docker compose up --build --wait`, then `backend/.venv/bin/python backend/check_demo.py http://127.0.0.1:3210`. Stop with `docker compose down`. Only the frontend binds a host port, on loopback. The API is on an internal network. No .env mount is needed.
+
+### Separate development environment
+
+Use this only for engineering and later opt-in provider tests. Keep it private. It exposes the original mutable platform routes. Skip dependency installation if already completed.
+
 **1. Start FastAPI** in a fresh checkout.
 
 ```sh
@@ -123,4 +151,4 @@ The screenshots use local data. Live Sarvam output, pronunciation and microphone
 
 ## Demo boundaries
 
-Run this prototype locally with synthetic records. Shared demo credentials, simulated verification and database seed/reset routes make this configuration unsuitable for public deployment. The language tools do not submit offers or transfer funds. Compare translations with the original figures before taking any action.
+The judging preview uses shared synthetic data. It allows sign-in, dashboard browsing and simulated AI. Registration, transaction submissions, identity verification, profile edits and messaging writes are disabled. Some original controls remain visible. No loans, transfers, identity checks or external agent runs occur. Only run locally. The development server is not a production financial service.

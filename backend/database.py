@@ -4,7 +4,9 @@ from sqlalchemy.orm import sessionmaker
 import os
 
 # Use /tmp on Vercel serverless (read-only filesystem except /tmp)
-if os.environ.get("VERCEL"):
+if os.environ.get("INVOX_DEMO_DB"):
+    DATABASE_URL = "sqlite:///" + os.environ["INVOX_DEMO_DB"]
+elif os.environ.get("VERCEL"):
     DATABASE_URL = "sqlite:////tmp/invox.db"
 else:
     DATABASE_URL = "sqlite:///./invox.db"

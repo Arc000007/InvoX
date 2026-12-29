@@ -45,7 +45,7 @@ export default function Home() {
         <p className="lead">Find a business by voice. Check how much it needs, what rate it offers and when it plans to repay. Read or listen in 11 languages.</p>
         <div className="flex flex-wrap items-center gap-5 mt-8">
           <button disabled={busy || isLoading} onClick={demo} className="primary">{busy ? "Opening…" : user ? "Open marketplace" : "Try lender demo"} <ArrowRight size={18}/></button>
-          <Link href="/register" className="text-sm font-semibold underline underline-offset-5">List an invoice</Link>
+          <Link href="/register" className="text-sm font-semibold underline underline-offset-5">{process.env.NEXT_PUBLIC_DEMO === "1" ? "Explore other roles" : "List an invoice"}</Link>
         </div>
         <p className="text-xs mt-4 text-gray-500">Demo accounts use sample data. No money changes hands.</p>
       </div>

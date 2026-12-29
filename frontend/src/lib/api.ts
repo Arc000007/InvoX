@@ -10,6 +10,10 @@ const api = axios.create({
 
 // ── Request interceptor: always attach token from localStorage ──
 api.interceptors.request.use((config) => {
+  if (process.env.NEXT_PUBLIC_DEMO === "1" && config.method !== "get" &&
+      !/^\/(auth\/(login|refresh)$|seed\/demo$|sarvam\/)/.test(config.url || "")) {
+    return Promise.reject({response:{status:403,data:{detail:"This action is disabled in the read-only preview."}}});
+  }
   const token = localStorage.getItem("invox_access_token");
   if (token && config.headers) {
     config.headers["Authorization"] = `Bearer ${token}`;
