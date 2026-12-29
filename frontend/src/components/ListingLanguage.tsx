@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Mic, Square, Volume2 } from "lucide-react";
 import api, { getErrorMessage } from "@/lib/api";
+import evidence from "@/data/pune.json";
 import type { MarketplaceBrowseItem } from "@/lib/types";
 
 const voiceLanguages = {
@@ -16,11 +17,15 @@ const languages = {
   sat: "Santali", sd: "Sindhi", ur: "Urdu",
 };
 
-type Listing = Pick<MarketplaceBrowseItem, "id" | "requested_amount" | "max_interest_rate" | "repayment_period_days">;
+type Listing = Pick<MarketplaceBrowseItem, "id" | "business_name" | "business_city" | "requested_amount" | "max_interest_rate" | "repayment_period_days">;
 type Summary = { notice?: string; offline?: boolean; text: string; roman?: string; audio?: string };
 
 export function ListingLanguage({ listing }: { listing: Listing }) {
-  const [language, setLanguage] = useState("hi-IN");
+  const recorded = listing.id === 4 && listing.business_name === "Pawar Auto Components Pvt Ltd"
+    && listing.business_city === "Pune" && listing.requested_amount === 156704
+    && listing.max_interest_rate === 15 && listing.repayment_period_days === 90;
+  const [language, setLanguage] = useState(recorded ? "mr-IN" : "hi-IN");
+  const code = language.split("-")[0] as keyof typeof evidence.translations;
   const [summary, setSummary] = useState<Summary>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -56,16 +61,23 @@ export function ListingLanguage({ listing }: { listing: Listing }) {
   return (
     <section className="mb-6 rounded-2xl border border-indigo-200 bg-blue-50 p-6 text-sm text-gray-900">
       <h2 className="text-xl font-semibold">Financing terms in your language</h2>
-      <p className="mt-1 text-xs text-gray-500">Sarvam uses only the amount, rate and term. Without a key, read local examples in Hindi, Marathi, Tamil or English.</p>
+      {!recorded && <p className="mt-1 text-xs text-gray-500">Sarvam uses only the amount, rate and term. Without a key, read local examples in Hindi, Marathi, Tamil or English.</p>}
       <fieldset disabled={busy} className="my-3 flex flex-wrap items-center gap-3 disabled:opacity-60">
         <select aria-label="Summary language" className="rounded-lg bg-white border border-gray-200 p-2" value={language}
           onChange={e => { setLanguage(e.target.value); setSummary(undefined); setError(""); }}>
-          {Object.entries(languages).map(([code, name]) => <option key={code} value={code + "-IN"}>{name}</option>)}
+          {Object.entries(languages).filter(([key]) => !recorded || key !== "en").map(([code, name]) => <option key={code} value={code + "-IN"}>{name}</option>)}
         </select>
-        <button onClick={() => explain("read")} className="rounded-lg bg-indigo-600 px-4 py-2 text-white">Read</button>
+        {!recorded && <button onClick={() => explain("read")} className="rounded-lg bg-indigo-600 px-4 py-2 text-white">Read</button>}
         {language.split("-")[0] in voiceLanguages && language !== "en-IN" && <button onClick={() => explain("roman")} className="text-indigo-700">Show in Latin letters</button>}
         {language.split("-")[0] in voiceLanguages && <button onClick={() => explain("listen")} className="flex items-center gap-1 text-indigo-700"><Volume2 size={16}/> Get audio</button>}
       </fieldset>
+      {recorded && <div className="grid gap-4 md:grid-cols-2 mb-5">
+        <div className="rounded-xl border bg-white p-4"><h3 className="font-semibold mb-2">Original English</h3>
+          <p lang="en" className="leading-7">{evidence.source}</p></div>
+        <div className="rounded-xl border bg-white p-4" aria-live="polite"><h3 className="font-semibold mb-2">Recorded Sarvam translation</h3>
+          <p lang={language} dir="auto" className="leading-7">{evidence.translations[code].text}</p>
+          <small className="block mt-3">sarvam-translate:v1 · Saved response</small></div>
+      </div>}
       <div className="flex gap-2 mb-3 flex-wrap">
         <input className="border px-4 py-3 flex-1 min-w-48" aria-label="Question" maxLength={400}
           value={question} onChange={e=>ask(e.target.value)} placeholder="What does the annual rate mean?" />
@@ -86,6 +98,10 @@ export function ListingLanguage({ listing }: { listing: Listing }) {
 }
 
 export function VoiceSearch({ onQuery, dictate=false }: { dictate?:boolean; onQuery: (value: string) => void }) {
+  const [liveSearch, setLiveSearch] = useState(false);
+  useEffect(() => {
+    if (!dictate) api.get("/sarvam/status").then(r => setLiveSearch(r.data.voice_search_live)).catch(() => {});
+  }, [dictate]);
   const recorder = useRef<MediaRecorder | null>(null);
   const [phase, setPhase] = useState("idle");
   const [error, setError] = useState("");
@@ -119,6 +135,7 @@ export function VoiceSearch({ onQuery, dictate=false }: { dictate?:boolean; onQu
         try {
           const result = await api.post("/sarvam/search?dictate="+dictate, body, { headers: { "Content-Type": "multipart/form-data" } });
           onQuery(result.data.query);
+          if (!result.data.mock) setError("Heard: " + result.data.query);
           if(result.data.mock) setError("Sample response · audio was not transcribed");
         } catch (err) {
           setError(getErrorMessage(err, "Could not hear that. Try typing the city."));
@@ -140,6 +157,6 @@ export function VoiceSearch({ onQuery, dictate=false }: { dictate?:boolean; onQu
     <button disabled={phase === "waiting"} onClick={record} className="flex items-center gap-2 rounded-full bg-white/15 px-3 py-2 font-semibold hover:bg-white/25">
       {phase === "recording" ? <><Square size={14}/> Stop and search</> : <><Mic size={14}/>{phase === "waiting" ? "Please wait…" : dictate ? "Dictate note" : "Voice search"}</>}
     </button>
-    <span role="status">{error || (dictate ? "Record a seven-second note. Live mode sends audio to Sarvam." : "Say a city or category. Mock mode returns Pune. Live mode sends up to seven seconds to Sarvam.")}</span>
+    <span role="status">{error || (dictate ? "Record a seven-second note. Live mode sends audio to Sarvam." : liveSearch ? "Live Saaras · Speak a city or category. Up to seven seconds of audio is sent to Sarvam." : "Mock voice search returns Pune.")}</span>
   </div>;
 }

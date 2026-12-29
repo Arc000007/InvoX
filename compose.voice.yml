@@ -1,0 +1,11 @@
+services:
+  backend:
+    networks: [sandbox, entry]
+    secrets: [saaras]
+    environment:
+      SARVAM_TOTAL_LIMIT: "2"
+      SARVAM_DAILY_LIMIT: "2"
+      SARVAM_USER_LIMIT: "2"
+secrets:
+  saaras:
+    environment: INVOX_SAARAS_KEY

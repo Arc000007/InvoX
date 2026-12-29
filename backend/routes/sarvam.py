@@ -24,8 +24,8 @@ async def request(path, field, **kwargs):
     return await metered(path, kwargs, cost, lambda: send(path,field,**kwargs), "files" not in kwargs)
 
 
-async def send(path, field, **kwargs):
-    key = os.getenv("SARVAM_API_KEY")
+async def send(path, field, *, key=None, **kwargs):
+    key = key or os.getenv("SARVAM_API_KEY")
     if not key:
         raise HTTPException(503, "Sarvam is not configured on this server.")
     now = monotonic()
@@ -112,6 +112,15 @@ async def search(file: UploadFile = File(...), dictate: bool = False):
     audio = await file.read(2_000_001)
     if not audio or len(audio) > 2_000_000:
         raise HTTPException(413, "Choose a nonempty recording up to 2 MB.")
+    from pathlib import Path
+    voice_secret = Path("/run/secrets/saaras")
+    if not dictate and voice_secret.is_file() and not live():
+        async def transcribe():
+            return await send("speech-to-text", "transcript", key=voice_secret.read_text().strip(),
+                              files={"file": ("query."+mime.split("/")[1],audio,mime)},
+                              data={"model":"saaras:v3","mode":"translate"})
+        transcript = await metered("saaras-search", None, .49, transcribe, False)
+        return {"query":transcript.strip(" .?!।"), "mock":False}
     if not live():
         return {"query":"Please confirm the repayment date." if dictate else "Pune","mock":True}
     if dictate:
@@ -232,7 +241,8 @@ from services.usage import ledger
 def status(user=Depends(get_current_user)):
     enabled=live()
     cfg=agent_config()
-    return {"live":enabled,"agent":cfg if enabled and all(cfg.values()) else None,
+    from pathlib import Path
+    return {"voice_search_live":enabled or Path("/run/secrets/saaras").is_file(),"live":enabled,"agent":cfg if enabled and all(cfg.values()) else None,
             "cowork":bool(enabled and os.getenv("COWORK_URL") and os.getenv("COWORK_TOKEN")),
             **ledger(admin=user.role=="admin")}
 

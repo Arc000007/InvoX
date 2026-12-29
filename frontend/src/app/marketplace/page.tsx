@@ -155,7 +155,12 @@ export default function MarketplacePage() {
               </button>
             )}
           </div>
-          <VoiceSearch onQuery={setSearchQuery} />
+          <VoiceSearch onQuery={query => {
+            const cities = [...new Set(listings.map(item => item.business_city).filter(Boolean))];
+            const words = query.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, " ").split(/\s+/);
+            const city = cities.find(name => name && words.includes(name.toLowerCase()));
+            setSearchQuery(city || query);
+          }} />
         </div>
       </section>
 

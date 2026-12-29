@@ -32,7 +32,7 @@ function Tools(){
   const guide=result.onboarding, doc=result.document, brief=result.brief, studio=result.studio;
   return <main className="max-w-6xl mx-auto px-5 py-9 space-y-6">
     <h1>Language tools</h1>
-    <p className="text-gray-500">{status?.live?"Live Sarvam · Calls may use credits. Use sample documents only.":"Local simulations · Sample results only. No Sarvam calls."}</p>
+    <p className="text-gray-500">{status?.live?"Live Sarvam · Calls may use credits. Use sample documents only.":"Local simulations on this page · Sample results only."}</p>
     {error&&<p role="alert" className="text-red-600">{error}</p>}
     {busy&&<p role="status">Working on {busy}…</p>}
     {status&&<p className="text-sm">Voice Agents · {status.agent?"Configured":"Preview only · deployment IDs required"} {user?.role==="admin"&&(" / Cowork · "+(status.cowork?"Configured":"Preview only · trigger and token required"))}</p>}
