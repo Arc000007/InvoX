@@ -51,6 +51,48 @@ The requested amount can be smaller than the invoice value. Funding progress use
 
 </details>
 
+## Live invoice translation results
+
+Sarvam Translate (`sarvam-translate:v1`) translated the following synthetic invoice summary from English into all 22 scheduled Indian languages.
+
+> The business requested INR 156704. The maximum annual interest rate is 15 percent. The repayment period is 90 days.
+
+**Marathi** was the first live response. It preserves the requested ₹1,56,704, the maximum annual interest rate of 15% and the 90-day repayment period.
+
+> व्यवसायाने INR 156704 ची मागणी केली. कमाल वार्षिक व्याज दर 15 टक्के आहे. परतफेडीचा कालावधी 90 दिवस आहे.
+
+All 22 responses passed the automated check for the three invoice figures. Fluency and terminology across languages still need native-speaker review. The [saved API results](docs/live-invoice-translations.json) include the source text, model and individual checks.
+
+<details>
+<summary>Read all 22 translations</summary>
+
+| Language | Live response |
+| --- | --- |
+| Marathi | व्यवसायाने INR 156704 ची मागणी केली. कमाल वार्षिक व्याज दर 15 टक्के आहे. परतफेडीचा कालावधी 90 दिवस आहे. |
+| Assamese | ব্যৱসায়টোৱে 156704 টকা বিচাৰিছিল। সৰ্বোচ্চ বাৰ্ষিক সুতৰ হাৰ 15 শতাংশ। পৰিশোধৰ সময়সীমা 90 দিন। |
+| Bengali | ব্যবসাটি 156704 ভারতীয় রুপি চেয়েছিল। সর্বোচ্চ বার্ষিক সুদের হার 15 শতাংশ। পরিশোধের সময়কাল 90 দিন। |
+| Bodo | फालांगिया 156704 रां बिदोंमोन। बांसिन बोसोरारि सुदनि हारआ 15 जौखोन्दो। फिन होफिन्नायनि समआ 90 सान। |
+| Dogri | कारोबारै आसेआ 156704 रुपये मंग्गे गे। बद्धोबद्ध सालाना ब्याज दर 15 परसेंट ऐ। परतियै भुगतान दी अवधि 90 दिन ऐ। |
+| Gujarati | ધંધાએ INR 156704 ની માંગણી કરી. મહત્તમ વાર્ષિક વ્યાજ દર 15 ટકા છે. ચુકવણીનો સમયગાળો 90 દિવસ છે. |
+| Hindi | व्यवसाय ने INR 156704 का अनुरोध किया। अधिकतम वार्षिक ब्याज दर 15 प्रतिशत है। पुनर्भुगतान की अवधि 90 दिन है। |
+| Kannada | ವ್ಯಾಪಾರವು INR 156704 ಅನ್ನು ವಿನಂತಿಸಿದೆ. ಗರಿಷ್ಠ ವಾರ್ಷಿಕ ಬಡ್ಡಿ ದರವು 15 ಪ್ರತಿಶತ. ಮರುಪಾವತಿ ಅವಧಿ 90 ದಿನಗಳು. |
+| Kashmiri | کاروبارَن کٔر 156704 رۄپیہِ منٛگہِ۔ ساروِی کھۄتہٕ زیٛادٕ سالانہٕ سوٗدٕچ شرح چھےٚ 15 فیٖصد۔ واپس ادایگی ہُنٛد وقت چھُ 90 دۄہ۔ |
+| Konkani | वेवसायान 156704 भारतीय रुपयांची मागणी केली. चडांत चड वर्सुकी व्याज दर 15 टक्के आसा. परतफेड करपाचो काळ 90 दीस आसा. |
+| Maithili | व्यवसाय INR 156704 केँ अनुरोध केलक। अधिकतम वार्षिक ब्याज दर 15 प्रतिशत अछि। भुगतान अवधि 90 दिन अछि। |
+| Malayalam | സ്ഥാപനം 156704 രൂപ ആവശ്യപ്പെട്ടു. പരമാവധി വാർഷിക പലിശ നിരക്ക് 15 ശതമാനമാണ്. തിരിച്ചടവ് കാലാവധി 90 ദിവസമാണ്. |
+| Manipuri | ꯂꯂꯣꯟ ꯏꯇꯤꯛ ꯑꯗꯨꯅ ꯏꯟꯗꯤꯌꯥ ꯂꯨꯄꯥ 156704 ꯄꯤꯅꯕ ꯍꯥꯏꯈꯤ꯫ ꯆꯍꯤꯒꯤ ꯑꯣꯏꯕ ꯈ꯭ꯋꯥꯏꯗꯒꯤ ꯋꯥꯡꯕ ꯁꯦꯟꯗꯣꯏꯒꯤ ꯆꯥꯡ ꯑꯁꯤ ꯆꯥꯗ 15ꯅꯤ꯫ ꯁꯦꯟ ꯊꯤꯕꯒꯤ ꯃꯇꯝ ꯑꯁꯤ ꯅꯨꯃꯤꯠ 90ꯅꯤ꯫ |
+| Nepali | व्यवसायले INR 156704 अनुरोध गर्‍यो। अधिकतम वार्षिक ब्याज दर 15 प्रतिशत छ। भुक्तानी अवधि 90 दिन छ। |
+| Odia | ବ୍ୟବସାୟ ପାଇଁ INR 156704 ଅନୁରୋଧ କରାଯାଇଥିଲା। ସର୍ବାଧିକ ବାର୍ଷିକ ସୁଧ ହାର 15 ପ୍ରତିଶତ ଅଟେ। ପରିଶୋଧ ଅବଧି 90 ଦିନ ଅଟେ। |
+| Punjabi | ਕਾਰੋਬਾਰ ਨੇ 156704 ਰੁਪਏ ਦੀ ਮੰਗ ਕੀਤੀ। ਵੱਧ ਤੋਂ ਵੱਧ ਸਾਲਾਨਾ ਵਿਆਜ ਦਰ 15 ਪ੍ਰਤੀਸ਼ਤ ਹੈ। ਮੁੜ-ਭੁਗਤਾਨ ਦੀ ਮਿਆਦ 90 ਦਿਨ ਹੈ। |
+| Sanskrit | व्यवसायः 156704 भारतीय रूप्यकाणि अयाचत। अधिकतमं वार्षिकं ब्याजं 15 प्रतिशतम् अस्ति। प्रतिदानकालः 90 दिवसाः। |
+| Santali | ᱵᱮᱯᱟᱨ ᱫᱚ 156704 ᱴᱟᱠᱟ ᱠᱷᱚᱡ ᱞᱮᱱᱟ ᱾ ᱡᱚᱛᱚᱠᱷᱚᱱ ᱰᱷᱮᱨ ᱥᱮᱨᱢᱟᱠᱤᱭᱟᱹ ᱥᱩᱫᱽ ᱨᱮᱭᱟᱜ ᱦᱟᱨ ᱫᱚ 15 ᱥᱟᱭᱦᱤᱸᱥ ᱾ ᱨᱩᱣᱟᱹᱲ ᱨᱮᱭᱟᱜ ᱚᱠᱛᱚ ᱫᱚ 90 ᱢᱟᱦᱟ ᱾ |
+| Sindhi | कारोबार 156704 INR जी दरख़्वास्त कई। वॾ में वॾ सालाना सूद जी शरह 15 सीकड़ो आहे। अदाइगीअ जो वक़्ति 90 ॾींहं आहे। |
+| Tamil | வணிகம் INR 156704 கோரியது. அதிகபட்ச ஆண்டு வட்டி விகிதம் 15 சதவீதம். திருப்பிச் செலுத்தும் காலம் 90 நாட்கள். |
+| Telugu | వ్యాపారం INR 156704 అభ్యర్థించింది. గరిష్ట వార్షిక వడ్డీ రేటు 15 శాతం. తిరిగి చెల్లించే కాలం 90 రోజులు. |
+| Urdu | کاروبار نے 156704 INR کی درخواست کی۔ سالانہ شرح سود کی زیادہ سے زیادہ شرح 15 فیصد ہے۔ ادائیگی کی مدت 90 دن ہے۔ |
+
+</details>
+
 ## How Sarvam fits
 
 The hackathon work adds voice search, multilingual summaries and a new lender experience to the existing InvoX financing platform. The [browser controls](frontend/src/components/ListingLanguage.tsx) call [authenticated FastAPI routes](backend/routes/sarvam.py). The subscription key stays on the server.
@@ -153,7 +195,7 @@ Open [localhost:3000](http://localhost:3000) and choose **Try lender demo**. Use
 | Frontend | Run `npm run build` in `frontend` for a production build and TypeScript checks. |
 | Browser | Local Chrome checks at 1440 px and 390 px cover the original 21 routes in light and dark modes, including the document review entry screen. These checks cover rendered screens, not every transaction or form submission. |
 
-The screenshots use local data. Live Sarvam output, pronunciation and microphone capture still need testing with a key.
+The screenshots use local data. The translation results above came from live requests. Pronunciation and microphone capture still need live testing.
 
 ## Demo boundaries
 
