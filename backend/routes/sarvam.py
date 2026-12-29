@@ -59,7 +59,9 @@ class Terms(BaseModel):
     rate: float = Field(ge=0, le=1000)
     days: int = Field(gt=0, le=36500)
     language: Literal["en-IN", "hi-IN", "mr-IN", "ta-IN", "te-IN", "bn-IN",
-                      "gu-IN", "kn-IN", "ml-IN", "pa-IN", "od-IN"]
+                      "gu-IN", "kn-IN", "ml-IN", "pa-IN", "od-IN", "as-IN", "brx-IN", "doi-IN",
+                      "ks-IN", "kok-IN", "mai-IN", "mni-IN", "ne-IN", "sa-IN",
+                      "sat-IN", "sd-IN", "ur-IN"]
     action: Literal["read", "listen", "roman"]
 
 
@@ -69,6 +71,11 @@ async def terms(data: Terms):
             f"The maximum annual interest rate is {data.rate} percent. "
             f"The repayment period is {data.days} days.")
     lang = data.language
+    if data.action != "read" and lang in {
+        "as-IN","brx-IN","doi-IN","ks-IN","kok-IN","mai-IN","mni-IN","ne-IN",
+        "sa-IN","sat-IN","sd-IN","ur-IN"
+    }:
+        raise HTTPException(422, "Choose Read for this language.")
     if not live():
         amount, rate, days = str(data.amount).removesuffix(".0"), str(data.rate).removesuffix(".0"), data.days
         templates = {

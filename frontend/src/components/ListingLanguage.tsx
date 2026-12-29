@@ -5,9 +5,15 @@ import { Mic, Square, Volume2 } from "lucide-react";
 import api, { getErrorMessage } from "@/lib/api";
 import type { MarketplaceBrowseItem } from "@/lib/types";
 
-const languages = {
+const voiceLanguages = {
   hi: "हिन्दी", mr: "मराठी", ta: "தமிழ்", te: "తెలుగు", bn: "বাংলা",
   gu: "ગુજરાતી", kn: "ಕನ್ನಡ", ml: "മലയാളം", pa: "ਪੰਜਾਬੀ", od: "ଓଡ଼ିଆ", en: "English",
+};
+
+const languages = {
+  ...voiceLanguages, as: "Assamese", brx: "Bodo", doi: "Dogri", ks: "Kashmiri",
+  kok: "Konkani", mai: "Maithili", mni: "Manipuri", ne: "Nepali", sa: "Sanskrit",
+  sat: "Santali", sd: "Sindhi", ur: "Urdu",
 };
 
 type Listing = Pick<MarketplaceBrowseItem, "id" | "requested_amount" | "max_interest_rate" | "repayment_period_days">;
@@ -57,8 +63,8 @@ export function ListingLanguage({ listing }: { listing: Listing }) {
           {Object.entries(languages).map(([code, name]) => <option key={code} value={code + "-IN"}>{name}</option>)}
         </select>
         <button onClick={() => explain("read")} className="rounded-lg bg-indigo-600 px-4 py-2 text-white">Read</button>
-        {language !== "en-IN" && <button onClick={() => explain("roman")} className="text-indigo-700">Show in Latin letters</button>}
-        <button onClick={() => explain("listen")} className="flex items-center gap-1 text-indigo-700"><Volume2 size={16}/> Get audio</button>
+        {language.split("-")[0] in voiceLanguages && language !== "en-IN" && <button onClick={() => explain("roman")} className="text-indigo-700">Show in Latin letters</button>}
+        {language.split("-")[0] in voiceLanguages && <button onClick={() => explain("listen")} className="flex items-center gap-1 text-indigo-700"><Volume2 size={16}/> Get audio</button>}
       </fieldset>
       <div className="flex gap-2 mb-3 flex-wrap">
         <input className="border px-4 py-3 flex-1 min-w-48" aria-label="Question" maxLength={400}
