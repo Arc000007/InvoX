@@ -170,3 +170,19 @@ class LanguageTests(unittest.TestCase):
                 response = self.client.get("/api/sarvam/orgs/o/workspaces/w/apps/a/url")
                 self.assertEqual(response.json()["url"],"wss://example.org")
                 self.assertEqual(response.headers["cache-control"],"no-store")
+
+    def test_hosted_voice_requires_private_code(self):
+        path = "/api/sarvam/orgs/o/workspaces/w/apps/a/url"
+        with patch.dict(os.environ, RENDER="true", SARVAM_MODE="mock", SARVAM_ORG_ID="o",
+                        SARVAM_WORKSPACE_ID="w", SARVAM_APP_ID="a", SARVAM_VOICE_KEY="private",
+                        INVOX_VOICE_CODE=""), patch.object(httpx.AsyncClient, "get",
+                        return_value=self.reply(url="wss://example.org")) as sign:
+            self.assertEqual(self.client.get(path).status_code, 403)
+            os.environ["INVOX_VOICE_CODE"] = "x"*32
+            self.assertEqual(self.client.get(path).status_code, 403)
+            self.assertEqual(self.client.get(path, headers={"X-Voice-Code":"wrong"}).status_code, 403)
+            sign.assert_not_called()
+            result = self.client.get(path, headers={"X-Voice-Code":"x"*32})
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(sign.call_args.kwargs["headers"]["X-API-Key"], "private")
+            self.assertNotIn("private", result.text)

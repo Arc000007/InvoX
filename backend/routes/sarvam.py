@@ -1,12 +1,13 @@
 """Opt-in language tools for marketplace listings."""
 import os
+import secrets
 from services.usage import live, metered
 from collections import deque
 from time import monotonic
 from typing import Literal
 
 import httpx
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import Header, APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/api/sarvam", tags=["Sarvam"])
@@ -152,7 +153,7 @@ async def explain(data: Question):
         "questions":{"support":{"type":"noul","instructions":"Is the user reporting a technical issue or account problem?"}}})
     if support>.75:
         return {"text":"Open Messages for account support. Do not share OTPs or passwords."}
-    answer=await request("v2/chat/completions","choices",json={"model":"sarvam-105b","max_tokens":240,
+    answer=await request("v2/chat/completions","choices",json={"model":"sarvam-105b","max_tokens":1536,
         "messages":[{"role":"system","content":"Explain only the supplied invoice facts in the user's language. Do not advise, decide credit, invent figures or act. "+facts},
                     {"role":"user","content":data.question}]})
     return {"text":answer}
@@ -209,20 +210,36 @@ async def document(file: UploadFile = File(...)):
     return {"fields":fields,"mock":False}
 
 
+def agent_key():
+    if os.getenv("RENDER") or os.getenv("INVOX_VOICE_CODE"):
+        if len(os.getenv("INVOX_VOICE_CODE","")) >= 24 and os.getenv("SARVAM_DISABLED") != "1":
+            return os.getenv("SARVAM_VOICE_KEY")
+        return None
+    if live():
+        return os.getenv("SARVAM_VOICE_KEY") or os.environ["SARVAM_API_KEY"]
+    if os.getenv("INVOX_LOCAL_AGENT") == "1":
+        return os.getenv("SARVAM_VOICE_KEY")
+    return None
+
+
 def agent_config():
     return {k:os.getenv("SARVAM_"+k.upper(),"") for k in ("org_id","workspace_id","app_id")}
 
 
 @router.get("/orgs/{org}/workspaces/{workspace}/apps/{app}/url")
-async def voice_session(org:str,workspace:str,app:str):
+async def voice_session(org:str,workspace:str,app:str, x_voice_code: str = Header("")):
     from fastapi.responses import JSONResponse
     config=agent_config()
-    if not live() or not all(config.values()) or [org,workspace,app]!=list(config.values()):
+    key=agent_key()
+    if not key or not all(config.values()) or [org,workspace,app]!=list(config.values()):
         raise HTTPException(403,"Voice agent not configured")
+    code=os.getenv("INVOX_VOICE_CODE")
+    if code and not secrets.compare_digest(code.encode(), x_voice_code.encode()):
+        raise HTTPException(403,"Voice access code required")
     async def sign():
         async with httpx.AsyncClient(timeout=12) as client:
             response=await client.get(f"https://apps.sarvam.ai/api/app-runtime/orgs/{org}/workspaces/{workspace}/apps/{app}/url",
-                params={"interaction_type":"call"}, headers={"X-API-Key":os.getenv("SARVAM_VOICE_KEY") or os.environ["SARVAM_API_KEY"]})
+                params={"interaction_type":"call"}, headers={"X-API-Key":key})
             response.raise_for_status()
             return response.json()
     try:
@@ -242,7 +259,7 @@ def status(user=Depends(get_current_user)):
     enabled=live()
     cfg=agent_config()
     from pathlib import Path
-    return {"voice_search_live":enabled or Path("/run/secrets/saaras").is_file(),"live":enabled,"agent":cfg if enabled and all(cfg.values()) else None,
+    return {"voice_locked":bool(os.getenv("INVOX_VOICE_CODE")), "voice_search_live":enabled or Path("/run/secrets/saaras").is_file(),"live":enabled,"agent":cfg if all(cfg.values()) and agent_key() else None,
             "cowork":bool(enabled and os.getenv("COWORK_URL") and os.getenv("COWORK_TOKEN")),
             **ledger(admin=user.role=="admin")}
 

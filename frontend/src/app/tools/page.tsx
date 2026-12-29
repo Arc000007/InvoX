@@ -6,7 +6,7 @@ import VoiceAgent,{type AgentConfig} from "@/components/VoiceAgent";
 import api,{getErrorMessage} from "@/lib/api";
 import {useAuth} from "@/lib/auth";
 
-type Usage={live:boolean;agent?:AgentConfig;cowork:boolean;today:number;limit:number;remaining:number|null;rows:[string,string,number,number][]};
+type Usage={live:boolean;voice_locked?:boolean;agent?:AgentConfig;cowork:boolean;today:number;limit:number;remaining:number|null;rows:[string,string,number,number][]};
 type Result={job?:string;stage?:string;download?:string;mock:boolean;fields?:Record<string,string|number|null>;text?:string;audio?:string;summary?:string;listing_counts?:Record<string,number>};
 
 function Tools(){
@@ -32,7 +32,7 @@ function Tools(){
   const guide=result.onboarding, doc=result.document, brief=result.brief, studio=result.studio;
   return <main className="max-w-6xl mx-auto px-5 py-9 space-y-6">
     <h1>Language tools</h1>
-    <p className="text-gray-500">{status?.live?"Live Sarvam · Calls may use credits. Use sample documents only.":"Local simulations on this page · Sample results only."}</p>
+    <p className="text-gray-500">{status?.live?"Live Sarvam · Calls may use credits. Use sample documents only.":status?.agent?"Live voice support · Other tools use sample results.":"Local simulations on this page · Sample results only."}</p>
     {error&&<p role="alert" className="text-red-600">{error}</p>}
     {busy&&<p role="status">Working on {busy}…</p>}
     {status&&<p className="text-sm">Voice Agents · {status.agent?"Configured":"Preview only · deployment IDs required"} {user?.role==="admin"&&(" / Cowork · "+(status.cowork?"Configured":"Preview only · trigger and token required"))}</p>}
@@ -51,7 +51,7 @@ function Tools(){
         <textarea aria-label="Editable note" className="w-full border p-3" value={note} rows={3} onChange={e=>edit(e.target.value)} />
         <button className="text-blue-600" onClick={()=>navigator.clipboard.writeText(note)}>Copy draft</button>
       </section>
-      <section className={card}><h2 className="text-xl font-semibold">Voice support</h2><VoiceAgent config={status?.agent}/></section>
+      <section className={card}><h2 className="text-xl font-semibold">Voice support</h2><VoiceAgent config={status?.agent} locked={status?.voice_locked}/></section>
       <section className={card}>
         <h2 className="text-xl font-semibold">Getting started</h2>
         <p>English onboarding guide · Bulbul narration</p>

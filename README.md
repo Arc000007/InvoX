@@ -11,13 +11,39 @@ A supplier in Pune has a ₹1,95,880 invoice and needs ₹1,56,704 in working ca
 
 [Run locally](#run-locally) · [Demo walkthrough](#try-the-pune-listing) · [Sarvam integration](#how-sarvam-fits) · [Test coverage](#verification)
 
+## 11 Sarvam products verified live
+
+These results come from provider tests with synthetic data. The public demo replays recorded translations and uses simulations for most tools. When configured, **AI tools → Voice support** offers a private live call. The demo code is separate from the Sarvam API key.
+
+| Product | Verified result |
+| --- | --- |
+| Saaras | A spoken Marathi query produced searchable English text for the marketplace. |
+| Mayura / Sarvam Translate | All [22 recorded translations](docs/live-invoice-translations.json) preserved the requested amount, rate and term. |
+| Voice Agents | A live Marathi audio session returned the correct 15% maximum annual rate and 90-day term. |
+| Sarvam 105B | Explained the Pune listing using the supplied rate and repayment period. |
+| Token Factory | Served the 105B request through the chat completions API. |
+| Sarvam Prism | Scored a technical support request at 0.918, above the 0.75 routing threshold. |
+| Bulbul | Generated a 3.16-second speech sample. |
+| Dictate | Transcribed a Marathi recording into editable text. |
+| Document AI | Extracted SAMPLE-42, Sample Tools and ₹12,500 from the [sample invoice](docs/sample-invoice.pdf). |
+| Content Studio | Completed an English-to-Hindi dubbing job in the editor. Export remains manual. |
+| Cowork | Returned the expected daily brief with three open and five funded listings. |
+
+### Marathi voice test
+
+The local InvoX backend authenticated a demo vendor and opened a live Voice Agents session. A synthesized Marathi question asked about the Pawar Auto Components invoice. The agent identified the data as a demonstration and replied in Marathi with some English finance terms.
+
+> पवार ऑटो कंपोनंट्सच्या केसमध्ये, मॅक्सिमम annual interest rate १५ टक्के आहे आणि repayment period ९० दिवस आहे.
+
+The session received 324 audio packets before the 34-second test cutoff. This verified the provider connection and answer. Browser microphone testing is a separate step.
+
 ## Judge walkthrough
 
 Use the isolated preview below. Sign in with the account buttons. No credentials, paid services or external agent deployments are needed for the preview.
 
 1. Choose **Try lender demo**. Search for Pune, open Pawar Auto Components and compare the Marathi summary with the listing. Ask what the annual rate means.
 2. In **AI tools**, select the [synthetic invoice](docs/sample-invoice.pdf). Expect SAMPLE-42, Sample Tools and INR 12,500. The missing due date requires review. The mock returns fixed fields regardless of the upload.
-3. Try **Preview Hindi dub**, **Prepare guide** and **Preview voice support**. These show scripted results. Voice search and dictation ask for microphone access and return fixed text. Check that estimated usage remains zero.
+3. Try **Preview Hindi dub**, **Prepare guide** and **Preview voice support** when available. These show scripted results. If you see **Start voice session**, live voice requires a private demo code and consumes provider credits. Voice search and dictation ask for microphone access and return fixed text. Check that estimated usage remains zero.
 4. Choose a vendor from the login page to review invoices. Then choose Admin and preview the Cowork brief under **AI tools**. Only this role sees the aggregate brief.
 
 ## Appearance and navigation
@@ -105,7 +131,6 @@ The hackathon work adds voice search, multilingual summaries and a new lender ex
 | Read in another language | Sarvam Translate v1 | A sentence containing only the amount, maximum annual rate and repayment days |
 | Read in Latin letters | Transliteration | The translated summary |
 | Listen | Bulbul v3 | The summary in the selected language |
-
 | Ask about the annual rate | Prism and Sarvam 105B via [Token Factory](https://docs.sarvam.ai/api/token-factory) | Prism screens support questions before the model receives listing figures |
 | Draft a note | Dictate | Short recording, editable before copying |
 | Review an invoice | [Document AI](https://docs.sarvam.ai/api/api-guides-tutorials/document-ai/how-to/extract) | PNG, JPEG or PDF up to 5 MB and three pages. No automatic submission |
@@ -128,7 +153,11 @@ In live mode, **Create paid editor job** makes a short Bulbul WAV, uploads it to
 
 Use **Check last job** to see progress. Open Content Studio in Indus with the same account, locate the job by ID, review the Hindi track and export audio manually. Check the job again in InvoX to download the current export. Only the most recent successful submission ID per user is saved locally.
 
-### Enable live calls later
+### Host private voice support on Render
+
+Keep the general demo in mock mode. In the Render backend environment, set `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID`, `SARVAM_APP_ID`, `SARVAM_VOICE_KEY` and a random `INVOX_VOICE_CODE` of at least 24 characters. Keep these settings out of Vercel and Git. Remove the code and restart to disable hosted voice. The web client stops after 50 seconds. The local usage ledger resets on restart, so enforce prepaid-only billing at the provider.
+
+### Enable other live calls locally
 
 Mock mode is the default. For a local test, use the variable names in [backend/.env.example](backend/.env.example). Set `SARVAM_API_KEY` and `SARVAM_MODE=live` in the private backend .env file, then restart FastAPI without shell overrides. Check the mode on AI tools before uploading data. Only use synthetic documents and recordings. Set `SARVAM_MODE=mock` to return to previews or `SARVAM_DISABLED=1` to pause the tools. Restart after changes.
 
@@ -193,7 +222,7 @@ Open [localhost:3000](http://localhost:3000) and choose **Try lender demo**. Use
 
 | Check | Command or scope |
 | --- | --- |
-| Backend | Run `python -m unittest test_login test_sarvam` in the activated backend environment. Sixteen tests cover email challenges, budget limits, mocked provider calls, invalid uploads, errors and local templates. |
+| Backend | Run `python -m unittest test_login test_sarvam` in the activated backend environment. Seventeen tests cover email challenges, budget limits, mocked provider calls, invalid uploads, errors and local templates. |
 | Frontend | Run `npm run build` in `frontend` for a production build and TypeScript checks. |
 | Browser | Local Chrome checks at 1440 px and 390 px cover the original 21 routes in light and dark modes, including the document review entry screen. These checks cover rendered screens, not every transaction or form submission. |
 
