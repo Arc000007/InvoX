@@ -1,4 +1,5 @@
 """Run separately from live modules: python check_demo.py [http://127.0.0.1:3210]."""
+import re
 import sys
 import httpx
 
@@ -58,12 +59,21 @@ if __name__=="__main__":
         from demo import app
         with TestClient(app) as local:
             check(local)
-    elif sys.argv[1]=="http://127.0.0.1:3210":
+    elif sys.argv[1] in ("http://127.0.0.1:3210", "http://127.0.0.1:3211"):
         with httpx.Client(base_url=sys.argv[1],timeout=20,trust_env=False) as preview:
+            assets = set()
             for page in ("/","/tools","/login","/marketplace/4","/admin/dashboard","/vendor/1/dashboard","/lender/1/dashboard"):
                 html=preview.get(page)
                 assert "Hackathon preview" in html.text and html.status_code==200 and "checkout.razorpay.com" not in html.text
                 assert "content-security-policy" in html.headers
+                assets.update(re.findall(r'(?:src|href)="(/_next/static/[^"]+)"', html.text))
+            for suffix, mime in ((".js", "javascript"), (".css", "text/css")):
+                paths = [a for a in assets if a.split("?")[0].endswith(suffix)]
+                assert paths, suffix
+                for path in paths:
+                    asset = preview.get(path)
+                    assert asset.status_code == 200 and asset.content and mime in asset.headers["content-type"], path
+                print(len(paths), suffix, "assets OK")
             check(preview)
     else:
         raise SystemExit("Only the local mock preview is supported.")

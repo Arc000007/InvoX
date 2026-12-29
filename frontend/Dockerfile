@@ -3,13 +3,14 @@
 # ═══════════════════════════════════════════════
 
 # Stage 1: Install dependencies
-FROM node:22-bookworm-slim AS deps
+FROM node:22-trixie-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+# The SDK declares Node as a peer. Use the runtime in this image.
+RUN npm ci --omit=peer --no-audit --no-fund
 
 # Stage 2: Build the application
-FROM node:22-bookworm-slim AS builder
+FROM node:22-trixie-slim AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -22,7 +23,7 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 RUN npm run build
 
 # Stage 3: Production runner
-FROM node:22-bookworm-slim AS runner
+FROM node:22-trixie-slim AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
@@ -33,6 +34,11 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 
+# Export a fresh filesystem layer, independent of cached runtime layers.
+FROM scratch
+COPY --from=runner / /
+WORKDIR /app
+ENV PATH=/usr/local/bin:/usr/bin:/bin NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 USER node
 
 EXPOSE 3000

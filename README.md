@@ -110,7 +110,13 @@ backend/.venv/bin/python -m pip install -r backend/requirements.txt
 
 Open [the local preview](http://127.0.0.1:3210) after the checks pass. The launcher uses ports 3210 and 18374. Press Ctrl+C to stop. It builds in a temporary directory and starts a separate API with fresh SQLite records and session keys. Sign in again after restarting. The launcher forces mock mode even if a live key exists. Do not use real files or account details.
 
-The native launcher is the tested path. The optional Docker Compose configuration passed syntax validation, but the container build remains unverified. For Docker Compose, stop the native preview first. Run `docker compose up --build --wait`, then `backend/.venv/bin/python backend/check_demo.py http://127.0.0.1:3210`. Stop with `docker compose down`. Only the frontend binds a host port, on loopback. The API is on an internal network. No .env mount is needed.
+### Docker Desktop preview
+
+Start Docker Desktop. From the repository root run `./start-docker.sh` and open [the Docker preview](http://127.0.0.1:3211). The native server on 3210 can keep running. No private settings file or API key is needed. Only the frontend binds a local port. The backend runs on an internal network with disposable sample records.
+
+The launcher uses a separate local BuildKit builder called `invox-local` and packages fresh runtime layers to avoid damaged Docker Desktop image layers. Initial builds download public dependencies. Subsequent starts can use `docker compose up --no-build -d --wait`. Stop with `docker compose down`. Restarting the backend resets accounts and sessions.
+
+Run `./verify-docker.sh` with the backend Python environment installed as above, or set `PYTHON` to a Python executable with httpx. It checks container health and isolation, the frontend assets, five demo accounts, role restrictions, mock responses and usage. It never sends a provider request.
 
 ### Separate development environment
 
