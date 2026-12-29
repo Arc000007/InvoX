@@ -3,6 +3,8 @@
 **Invoice financing in Indian languages**  
 [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon) · Open Initiative
 
+**[Open the live InvoX demo](https://invox-iota.vercel.app/)** · Choose **Try lender demo**, open Pawar Auto Components and switch between 22 recorded Sarvam translations.
+
 A supplier in Pune has a ₹1,95,880 invoice and needs ₹1,56,704 in working capital. A lender reviewing that request can check the annual rate and repayment period in Marathi, switch to Latin letters or listen to the terms while comparing the original figures.
 
 ![InvoX home page with a Marathi invoice example](docs/home.png)
