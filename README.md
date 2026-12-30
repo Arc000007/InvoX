@@ -1,21 +1,160 @@
+<div align="center">
+
 # InvoX
 
-**Invoice financing in Indian languages**  
-[Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon) · Open Initiative
+**Invoice financing in Indian languages**
 
-**[Open the live InvoX demo](https://invox-iota.vercel.app/)** · Choose **Try lender demo**, open Pawar Auto Components and switch between 22 recorded Sarvam translations.
+[Explore the marketplace](https://invox-iota.vercel.app/) · [Hear the Marathi assistant](https://raw.githubusercontent.com/Arc000007/InvoX/main/docs/invox-marathi-live.wav) · [Run locally](#run-locally)
 
-A supplier in Pune has a ₹1,95,880 invoice and needs ₹1,56,704 in working capital. A lender reviewing that request can check the annual rate and repayment period in Marathi, switch to Latin letters or listen to the terms while comparing the original figures.
+</div>
 
-![InvoX home page with a Marathi invoice example](docs/home.png)
+InvoX helps small businesses present unpaid invoices for financing and gives lenders a way to review the request in their preferred language. The original figures stay visible beside the translation, so a reviewer can check the amount, annual rate and repayment term before making a decision.
 
-[Run locally](#run-locally) · [Demo walkthrough](#try-the-pune-listing) · [Sarvam integration](#how-sarvam-fits) · [Test coverage](#verification)
+![InvoX showing the original financing request alongside its Marathi summary](docs/home.png)
 
-[Hear the Marathi Voice Agent](#marathi-voice-test) · [Compare all 22 translations](#live-invoice-translation-results)
+[Product tour](#product-tour) · [System architecture](#system-architecture) · [Data model](#data-model) · [Language services](#language-services) · [Verification](#verification) · [Deployment](#deployment)
 
-## 11 Sarvam products verified live
+## Product tour
 
-These results come from provider tests with synthetic data. The public demo replays recorded translations and uses simulations for most tools. When configured, **AI tools → Voice support** offers a private live call. The demo code is separate from the Sarvam API key.
+### One invoice, two amounts
+
+Pawar Auto Components in Pune has issued an invoice for **₹1,95,880**. The business wants to access **₹1,56,704** before the buyer pays. InvoX shows these amounts separately because the requested financing covers only 80% of the invoice.
+
+| Invoice value | Financing requested | Maximum annual rate | Repayment term |
+| ---: | ---: | ---: | ---: |
+| ₹1,95,880 | ₹1,56,704 | 15% | 90 days |
+
+The example is fully funded. Its progress indicator reaches 100% when commitments cover ₹1,56,704. The 15% ceiling applies on an annual basis. The repayment term is 90 days.
+
+1. Open the [public preview](https://invox-iota.vercel.app/) and choose **Try lender demo**.
+2. Search for **Pune**, select **Pawar Auto Components** and open **Review terms**.
+3. Choose **मराठी**. Compare the English and Marathi summaries, then switch to another of the 22 recorded translations.
+4. Return to the marketplace and filter by **Open** to see listings still accepting commitments in the sample dataset.
+
+![Financing terms and language controls on a marketplace listing](docs/terms.png)
+
+### Three perspectives on the same transaction
+
+| Supplier | Lender | Administrator |
+| :---: | :---: | :---: |
+| ![Supplier dashboard](docs/business.png) | ![Lender dashboard](docs/lender.png) | ![Administration dashboard](docs/admin.png) |
+| Track invoices, requested capital and repayment activity. | Compare listings, review terms and monitor portfolio exposure. | Inspect platform activity, verification records and aggregate usage. |
+
+The public preview uses synthetic accounts and invoices. It supports browsing and language demonstrations. Registration, profile changes, financing commitments, payments and messaging writes are disabled. Use sample documents only.
+
+<details>
+<summary>Marketplace, sign-in and mobile layouts</summary>
+
+![Sign-in and demo accounts](docs/login.png)
+
+![Marketplace listing cards and funding progress](docs/marketplace.png)
+
+| Mobile home | Marketplace | Terms |
+| :---: | :---: | :---: |
+| ![Home](docs/mobile.png) | ![Listings](docs/marketplace-mobile.png) | ![Terms](docs/terms-mobile.png) |
+
+Choose Light, Dark or System in the top bar. The browser remembers the preference.
+
+</details>
+
+## System architecture
+
+InvoX has a Next.js and React 19 web client and a FastAPI backend. The same frontend can run against two API entry points. The hosted preview exposes a restricted set of routes. A separate development server includes the writable financing workflows.
+
+```mermaid
+flowchart TB
+    B(["Browser"])
+    subgraph Web[" "]
+        UI["Vercel · Next.js 16"]
+        T["22 saved translations"]
+        P["API proxy"]
+        UI --> T
+        UI --> P
+    end
+    subgraph API[" "]
+        A["Render · FastAPI"]
+        R["Marketplace and dashboards"]
+        V["Voice access and quota"]
+        D[("Demo records")]
+        L[("Usage ledger")]
+        A --> R --> D
+        A --> V --> L
+    end
+    S(["Sarvam Voice Agents"])
+    B -->|HTTPS| UI
+    P -->|/api| A
+    V -->|Sign session| S
+    B <-->|Secure audio stream| S
+    style Web fill:#f0f9ff,stroke:#7dd3fc,color:#0c4a6e
+    style API fill:#f5f3ff,stroke:#c4b5fd,color:#4c1d95
+    classDef client fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+    classDef service fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    classDef data fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    class B,UI,P client
+    class A,R,V,S service
+    class T,D,L data
+```
+
+### How requests travel
+
+**Listing review.** The browser calls the same-origin API. [Next.js rewrites](frontend/next.config.ts) forward the request to Render. [FastAPI](backend/demo.py) checks the session and route permissions before reading the sample database. For the matching Pune listing, the [language component](frontend/src/components/ListingLanguage.tsx) loads [recorded results](frontend/src/data/pune.json) locally. Switching languages makes no translation request.
+
+**Live voice.** The backend authorizes the session. The browser streams audio directly to the voice provider after receiving a signed URL. The provider key stays on the server.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant I as InvoX API
+    participant S as Sarvam Voice Agents
+    B->>I: Login token + private voice code
+    Note right of I: Check access and quota
+    alt Blocked
+        I-->>B: Deny session
+    else Allowed
+        I->>S: Sign session with server key
+        S-->>I: Signed connection URL
+        I-->>B: Session URL (no-store)
+        B->>S: Microphone audio over WSS
+        S-->>B: Audio and transcript
+    end
+```
+
+The [voice client](frontend/src/components/VoiceAgent.tsx) stops the session after 50 seconds in the tab. A browser timer cannot enforce a provider billing limit.
+
+### Runtime boundaries
+
+| Component | Hosted preview | Development API |
+| --- | --- | --- |
+| Entry point | [demo.py](backend/demo.py) | [main.py](backend/main.py) |
+| Accounts | Seeded demo users with simplified login | Registration, login and configurable email challenges |
+| Writes | Restricted route list and selected language actions | Invoice, marketplace, repayment, messaging and administration routes |
+| Storage | Temporary SQLite databases and session keys reset on restart | Local SQLite database and uploaded files |
+| Language services | Recorded results, simulations and gated live voice | Mock by default, configurable provider access |
+
+## Data model
+
+The [SQLAlchemy models](backend/models.py) separate the commercial invoice from the financing request. A listing references one invoice through a unique foreign key. Multiple lenders can participate through separate investment records.
+
+```mermaid
+erDiagram
+    Vendor ||--o{ Invoice : issues
+    Invoice ||--o{ InvoiceItem : contains
+    Invoice ||--o| MarketplaceListing : backs
+    MarketplaceListing ||--o{ FractionalInvestment : receives
+    Lender ||--o{ FractionalInvestment : commits
+    MarketplaceListing ||--o{ RepaymentSchedule : schedules
+    RepaymentSchedule o|--o{ Payment : records
+    MarketplaceListing ||--o| FactoringAgreement : documents
+```
+
+In the development API, a supplier records an invoice and its line items. A marketplace listing defines the capital requested and financing terms. Commitments track each lender’s participation. Agreements, scheduled repayments and payment records capture subsequent activity. Verification reports and activity logs provide context for review.
+
+The financial workflows are prototypes. Sample identity checks, credit scores and payment records do not establish verified identity, credit approval or settlement.
+
+## Language services
+
+Eleven Sarvam products were exercised in live integration tests using synthetic data. The table describes the test evidence. Public visitors can replay the translation and voice examples without provider credentials.
 
 | Product | Verified result |
 | --- | --- |
@@ -47,45 +186,22 @@ The answer matched both figures on the Pune listing, **15% annual interest** and
 
 The test received 325 audio packets before the 34-second cutoff. It exercised the deployed API and live audio connection using recorded input. Browser microphone capture and speaker playback remain unverified.
 
-## Judge walkthrough
+### Document and operations tools
 
-Use the isolated preview below. Sign in with the account buttons. No credentials, paid services or external agent deployments are needed for the preview.
+Open **AI tools** and try the [sample invoice](docs/sample-invoice.pdf). The expected values are SAMPLE-42, Sample Tools and ₹12,500. A missing due date needs human review. The simulated extractor returns fixed fields for every file.
 
-1. Choose **Try lender demo**. Search for Pune, open Pawar Auto Components and compare the Marathi summary with the listing. Ask what the annual rate means.
-2. In **AI tools**, select the [synthetic invoice](docs/sample-invoice.pdf). Expect SAMPLE-42, Sample Tools and INR 12,500. The missing due date requires review. The mock returns fixed fields regardless of the upload.
-3. Try **Preview Hindi dub**, **Prepare guide** and **Preview voice support** when available. These show scripted results. If you see **Start voice session**, live voice requires a private demo code and consumes provider credits. Voice search and dictation ask for microphone access and return fixed text. Check that estimated usage remains zero.
-4. Choose a vendor from the login page to review invoices. Then choose Admin and preview the Cowork brief under **AI tools**. Only this role sees the aggregate brief.
-
-## Appearance and navigation
-
-Use the sun, display or moon in the top bar to select **Light**, **System** or **Dark**. System follows your device and is the default. Your browser remembers an explicit selection across visits. On a phone, open the role menu to reach the other screens.
-
-| Business overview | Lender portfolio | Platform overview |
-| --- | --- | --- |
-| ![Business dashboard](docs/business.png) | ![Lender dashboard](docs/lender.png) | ![Administration](docs/admin.png) |
-
-## Try the Pune listing
-
-1. On the home page, switch the sample between Marathi, Hindi, Tamil and English. These four examples are built in.
-2. Choose **Try lender demo**. InvoX loads eight sample listings and signs you into a local demo account.
-3. Type **Pune**, or use **Voice search** and say “पुणे” with a Sarvam key configured. The search field stays editable.
-4. Select **Review terms** on Pawar Auto Components. Choose **मराठी** and **Read**. Check the requested amount, 15% maximum annual interest rate and 90-day term against the original listing.
-5. With a key, try **Show in Latin letters** or **Get audio**. The Pune example is fully funded. Select **Open** in the marketplace to explore requests still accepting offers.
-
-![The invoice marketplace with funding status, rates and terms](docs/marketplace.png)
-
-The requested amount can be smaller than the invoice value. Funding progress uses the requested amount. In the Pune example, raising ₹1,56,704 covers the full request.
-
-![A Marathi summary next to the original financing figures](docs/terms.png)
+![Document review, voice support and language tools](docs/tools.png)
 
 <details>
-<summary>Sign-in and mobile previews</summary>
+<summary>Provider inputs and review steps</summary>
 
-![Sign-in and demo account selection](docs/login.png)
+- **Search and dictation.** Saaras converts a short spoken query to English search text. Dictate produces an editable note. Review the transcript before using it.
+- **Term review.** Translation uses the requested amount, annual rate and repayment days. Transliteration provides a Latin-script reading. Bulbul produces speech. Prism screens support questions before the 105B model receives the listing figures.
+- **Document extraction.** The live route accepts PNG, JPEG or PDF up to 5 MB and three pages. Extracted fields require review before use.
+- **Content Studio.** A live editor job uses a fixed onboarding clip and the Ishita voice preset with cloning disabled. Check an existing job before retrying. Review and export the Hindi track manually in the editor.
+- **Cowork.** The administrator brief sends a UTC date and aggregate listing counts. Individual invoices are excluded.
 
-| Home | Marketplace | Terms |
-| --- | --- | --- |
-| ![Marathi example](docs/mobile.png) | ![Mobile results](docs/marketplace-mobile.png) | ![Mobile terms](docs/terms-mobile.png) |
+See the [provider routes](backend/routes/sarvam.py) and [usage accounting](backend/services/usage.py) for implementation details.
 
 </details>
 
@@ -131,56 +247,11 @@ All 22 responses passed the automated check for the three invoice figures. Fluen
 
 </details>
 
-## How Sarvam fits
-
-The hackathon work adds voice search, multilingual summaries and a new lender experience to the existing InvoX financing platform. The [browser controls](frontend/src/components/ListingLanguage.tsx) call [authenticated FastAPI routes](backend/routes/sarvam.py). The subscription key stays on the server.
-
-| User action | Sarvam service | Input |
-| --- | --- | --- |
-| Search by voice | Saaras v3 in translation mode | Up to seven seconds of speech, returned as English search text |
-| Read in another language | Sarvam Translate v1 | A sentence containing only the amount, maximum annual rate and repayment days |
-| Read in Latin letters | Transliteration | The translated summary |
-| Listen | Bulbul v3 | The summary in the selected language |
-| Ask about the annual rate | Prism and Sarvam 105B via [Token Factory](https://docs.sarvam.ai/api/token-factory) | Prism screens support questions before the model receives listing figures |
-| Draft a note | Dictate | Short recording, editable before copying |
-| Review an invoice | [Document AI](https://docs.sarvam.ai/api/api-guides-tutorials/document-ai/how-to/extract) | PNG, JPEG or PDF up to 5 MB and three pages. No automatic submission |
-| Ask for help | [Voice Agents](https://docs.sarvam.ai/voice-agents/deploy/sdks/web) | User starts a browser call with a configured agent |
-| Prepare a guide | Bulbul narration | Fixed English onboarding text |
-| Dub the welcome clip | [Content Studio editor](https://docs.sarvam.ai/api-reference/creative-agents-dubbing/create-dub) | English to Hindi with the Ishita preset, voice cloning disabled |
-| Preview a daily brief | [Cowork](https://docs.sarvam.ai/managed-agents/features/triggers) | Admin only. UTC date and aggregate listing counts |
-
-### Try AI tools
-
-Open **AI tools** after signing in. Upload a sample invoice, prepare the guide and preview voice support. In mock mode the extracted fields are fixtures unrelated to the file. Voice support is scripted and narration returns text only. Sign in as **Platform Admin** to preview the daily brief and view shared usage.
-
-![AI tools in mock mode](docs/tools.png)
-
-### Review a Hindi welcome clip
-
-In **AI tools → Content Studio**, choose **Preview Hindi dub** to see a sample translation. No media is generated in mock mode.
-
-In live mode, **Create paid editor job** makes a short Bulbul WAV, uploads it to signed storage and starts a Hindi dubbing job with editor access. The six-second cap limits estimated editor cost to ₹8 at the [starter rate](https://docs.sarvam.ai/api/getting-started/pricing), plus speech synthesis. Identical submissions reuse a successful job for 15 minutes within one server process. Check for an existing job before retrying after a timeout.
-
-Use **Check last job** to see progress. Open Content Studio in Indus with the same account, locate the job by ID, review the Hindi track and export audio manually. Check the job again in InvoX to download the current export. Only the most recent successful submission ID per user is saved locally.
-
-### Host private voice support on Render
-
-Keep the general demo in mock mode. In the Render backend environment, set `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID`, `SARVAM_APP_ID`, `SARVAM_VOICE_KEY` and a random `INVOX_VOICE_CODE` of at least 24 characters. Keep these settings out of Vercel and Git. Remove the code and restart to disable hosted voice. The web client stops after 50 seconds. The local usage ledger resets on restart, so enforce prepaid-only billing at the provider.
-
-### Enable other live calls locally
-
-Mock mode is the default. For a local test, use the variable names in [backend/.env.example](backend/.env.example). Set `SARVAM_API_KEY` and `SARVAM_MODE=live` in the private backend .env file, then restart FastAPI without shell overrides. Check the mode on AI tools before uploading data. Only use synthetic documents and recordings. Set `SARVAM_MODE=mock` to return to previews or `SARVAM_DISABLED=1` to pause the tools. Restart after changes.
-
-- Voice Agents needs a deployed app and its organization, workspace and app IDs. Supply `SARVAM_VOICE_KEY` if the deployment uses a separate key.
-- Cowork needs an HTTPS trigger URL and bearer token. Without these the brief remains a preview.
-- For real email challenges configure both Gmail settings. Demo users bypass OTP. PAN format checks and sample verification results cannot establish identity.
-- Local estimates default to ₹10 per user per UTC day, ₹25 across users per UTC day and ₹700 over the ledger lifetime. Repeated eligible requests reuse cached results for 15 minutes. Failed attempts count toward estimates. These limits do not enforce the provider balance. Check actual charges in Indus before raising them.
-
 ## Run locally
 
 Use Python 3.12, Node.js 22 and npm. Start in the repository root. These commands are for macOS or Linux.
 
-### Isolated hackathon preview
+### Local preview without provider credentials
 
 From a fresh checkout, install dependencies once and run the local launcher.
 
@@ -191,11 +262,11 @@ backend/.venv/bin/python -m pip install -r backend/requirements.txt
 ./preview.sh
 ```
 
-Open [the local preview](http://127.0.0.1:3210) after the checks pass. The launcher uses ports 3210 and 18374. Press Ctrl+C to stop. It builds in a temporary directory and starts a separate API with fresh SQLite records and session keys. Sign in again after restarting. The launcher forces mock mode even if a live key exists. Do not use real files or account details.
+Open the local preview at `http://127.0.0.1:3210` after the checks pass. The launcher uses ports 3210 and 18374. Press Ctrl+C to stop. It builds in a temporary directory and starts a separate API with fresh SQLite records and session keys. Sign in again after restarting. The launcher forces mock mode even if a live key exists. Do not use real files or account details.
 
 ### Docker Desktop preview
 
-Start Docker Desktop. From the repository root run `./start-docker.sh` and open [the Docker preview](http://127.0.0.1:3211). The native server on 3210 can keep running. No private settings file or API key is needed. Only the frontend binds a local port. The backend runs on an internal network with disposable sample records.
+Start Docker Desktop. From the repository root run `./start-docker.sh` and open the Docker preview at `http://127.0.0.1:3211`. The native server on 3210 can keep running. No private settings file or API key is needed. Only the frontend binds a local port. The backend runs on an internal network with disposable sample records.
 
 The launcher uses a separate local BuildKit builder called `invox-local` and packages fresh runtime layers to avoid damaged Docker Desktop image layers. Initial builds download public dependencies. Subsequent starts can use `docker compose up --no-build -d --wait`. Stop with `docker compose down`. Restarting the backend resets accounts and sessions.
 
@@ -203,7 +274,7 @@ Run `./verify-docker.sh` with the backend Python environment installed as above,
 
 ### Separate development environment
 
-Use this only for engineering and later opt-in provider tests. Keep it private. It exposes the original mutable platform routes. Skip dependency installation if already completed.
+Use this only for engineering and later opt-in provider tests. Keep it private. It exposes the writable platform routes. Skip dependency installation if already completed.
 
 **1. Start FastAPI** in a fresh checkout.
 
@@ -226,18 +297,34 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000) and choose **Try lender demo**. Use localhost or HTTPS for microphone access. If the API is running on a different port, set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` to the API base URL including `/api`.
+Open localhost:3000 at `http://localhost:3000` and choose **Try lender demo**. Use localhost or HTTPS for microphone access. If the API is running on a different port, set `NEXT_PUBLIC_API_URL` in `frontend/.env.local` to the API base URL including `/api`.
+
+## Deployment
+
+The [Render blueprint](render.yaml) starts the [backend container](backend/Dockerfile) with one instance. The [frontend](frontend/package.json) deploys from the `frontend` directory on Vercel. The two deployments communicate through the Next.js API rewrite.
+
+| Location | Configuration |
+| --- | --- |
+| Vercel | Set `NEXT_PUBLIC_DEMO=1`, `NEXT_PUBLIC_API_URL=/api` and `DEMO_BACKEND` to the HTTPS backend origin without a trailing slash. Rebuild after changing these values. |
+| Render | Use `/health` for the service check. Keep general language tools in mock mode. An authenticated `/api/sarvam/status` request reports voice availability separately. |
+| Optional hosted voice | Set `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID`, `SARVAM_APP_ID`, `SARVAM_VOICE_KEY` and a random `INVOX_VOICE_CODE` of at least 24 characters on Render. Remove the code and restart to disable hosted voice. |
+| Private development | Follow [backend/.env.example](backend/.env.example). Enable `SARVAM_MODE=live` only with a server-side `SARVAM_API_KEY`. Cowork also needs `COWORK_URL` and `COWORK_TOKEN`. |
+
+### Security and operating limits
+
+- Keep credentials in backend environment settings. Never place secrets in `NEXT_PUBLIC_*`, screenshots, client bundles or tracked files.
+- The [usage ledger](backend/services/usage.py) reserves estimated cost before metered requests. Failed attempts can count toward the estimate. Eligible responses are cached per user for 15 minutes within one process.
+- Configure `SARVAM_USER_LIMIT`, `SARVAM_DAILY_LIMIT` and `SARVAM_TOTAL_LIMIT` for local estimates. Preview restarts reset the ledger. Enforce spending limits with the provider.
+- Before processing real financial data, replace shared demo accounts with individual identities, audit authorization on every writable route, move records and usage controls to durable storage, and validate payment and identity integrations independently.
 
 ## Verification
 
-| Check | Command or scope |
+| Check | How to reproduce |
 | --- | --- |
-| Backend | Run `python -m unittest test_login test_sarvam` in the activated backend environment. Seventeen tests cover email challenges, budget limits, mocked provider calls, invalid uploads, errors and local templates. |
-| Frontend | Run `npm run build` in `frontend` for a production build and TypeScript checks. |
-| Browser | Local Chrome checks at 1440 px and 390 px cover the original 21 routes in light and dark modes, including the document review entry screen. These checks cover rendered screens, not every transaction or form submission. |
+| Backend | From `backend` with the virtual environment active, run `python -m unittest test_login test_sarvam`. Tests cover login challenges, mock provider responses, usage limits and private voice access. |
+| Web client | From `frontend`, run `npm run build` for the production build and TypeScript checks. |
+| Container preview | Run `./verify-docker.sh` from the repository root to check health, isolation, demo roles and simulated responses. |
+| Translation accuracy | Compare [all 22 results](docs/live-invoice-translations.json) with the English source. Automated checks cover the figures. Native-speaker review is still needed for phrasing. |
+| Voice accuracy | [Listen to the recorded session](#marathi-voice-test) and compare the transcript with the Pune listing. Replaying the file consumes no provider credits. |
 
-The screenshots use local data. The translation results above came from live requests. The [Marathi voice test](#marathi-voice-test) documents the deployed audio session and its limits.
-
-## Demo boundaries
-
-The judging preview uses shared synthetic data. It allows sign-in, dashboard browsing and simulated AI. Registration, transaction submissions, identity verification, profile edits and messaging writes are disabled. Some original controls remain visible. No loans, transfers, identity checks or external agent runs occur. Only run locally. The development server is not a production financial service.
+[Back to InvoX](#invox)
