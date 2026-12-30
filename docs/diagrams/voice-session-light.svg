@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="530" viewBox="0 0 840 530" font-family="Arial, sans-serif" text-anchor="middle">
+<title>Voice session authorization, signed URL exchange and direct audio streaming</title>
+<rect width="840" height="530" rx="16" fill="#f6f8fb"/>
+<defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5L0 7Z" fill="#50657d"/></marker></defs>
+<rect x="27.0" y="24" width="206" height="48" rx="10" fill="#eeeaff" stroke="#8567d3" stroke-width="1.5"/>
+<text x="130" y="54" font-size="16" fill="#122439" font-weight="600">InvoX API</text>
+<path d="M130 72V500" stroke="#50657d" stroke-width="1.8" fill="none" stroke-dasharray="6 6"/>
+<rect x="317.0" y="24" width="206" height="48" rx="10" fill="#e4f1ff" stroke="#3881cd" stroke-width="1.5"/>
+<text x="420" y="54" font-size="16" fill="#122439" font-weight="600">Browser</text>
+<path d="M420 72V155 M420 322V500" stroke="#50657d" stroke-width="1.8" fill="none" stroke-dasharray="6 6"/>
+<rect x="607.0" y="24" width="206" height="48" rx="10" fill="#def7f1" stroke="#288e80" stroke-width="1.5"/>
+<text x="710" y="54" font-size="16" fill="#122439" font-weight="600">Voice Agents</text>
+<path d="M710 72V500" stroke="#50657d" stroke-width="1.8" fill="none" stroke-dasharray="6 6"/>
+<text x="275" y="118" font-size="16" fill="#122439" font-weight="400">1   Login token + voice code</text>
+<path d="M420 134H130" stroke="#50657d" stroke-width="1.8" fill="none" marker-end="url(#tip)"/>
+<rect x="297" y="208" width="246" height="32" rx="6" fill="#f6f8fb"/>
+<text x="420" y="232" font-size="16" fill="#122439" font-weight="400">2   Request signed session</text>
+<path d="M130 248H710" stroke="#50657d" stroke-width="1.8" fill="none" marker-end="url(#tip)"/>
+<rect x="297" y="272" width="246" height="32" rx="6" fill="#f6f8fb"/>
+<text x="420" y="296" font-size="16" fill="#122439" font-weight="400">3   Signed connection URL</text>
+<path d="M710 312H130" stroke="#50657d" stroke-width="1.8" fill="none" marker-end="url(#tip)" stroke-dasharray="6 6"/>
+<text x="275" y="360" font-size="16" fill="#122439" font-weight="400">4   URL with caching disabled</text>
+<path d="M130 376H420" stroke="#50657d" stroke-width="1.8" fill="none" marker-end="url(#tip)" stroke-dasharray="6 6"/>
+<text x="565" y="420" font-size="16" fill="#122439" font-weight="400">5   Microphone audio over WSS</text>
+<path d="M420 436H710" stroke="#50657d" stroke-width="1.8" fill="none" marker-end="url(#tip)"/>
+<text x="565" y="476" font-size="16" fill="#122439" font-weight="400">6   Audio + transcript</text>
+<path d="M710 492H420" stroke="#50657d" stroke-width="1.8" fill="none" marker-end="url(#tip)" stroke-dasharray="6 6"/>
+<rect x="22" y="155" width="796" height="43" rx="8" fill="#eeeaff"/>
+<text x="420" y="182" font-size="16" fill="#122439" font-weight="600">Access check   ·   Reject an invalid code or exhausted quota before contacting Sarvam.</text>
+</svg>

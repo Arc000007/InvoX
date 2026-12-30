@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="512" viewBox="0 0 840 512" font-family="Arial, sans-serif" text-anchor="middle">
+<title>Invoice, listing, investment and repayment relationships with cardinalities</title>
+<rect width="840" height="512" rx="16" fill="#101822"/>
+<defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5L0 7Z" fill="#a1b6cb"/></marker></defs>
+<rect x="28.0" y="31" width="214" height="48" rx="10" fill="#123451" stroke="#539bf5" stroke-width="1.5"/>
+<text x="135" y="61" font-size="16" fill="#f0f6fc" font-weight="600">Vendor</text>
+<rect x="313.0" y="31" width="214" height="48" rx="10" fill="#123451" stroke="#539bf5" stroke-width="1.5"/>
+<text x="420" y="61" font-size="16" fill="#f0f6fc" font-weight="600">Invoice</text>
+<rect x="598.0" y="31" width="214" height="48" rx="10" fill="#123451" stroke="#539bf5" stroke-width="1.5"/>
+<text x="705" y="61" font-size="16" fill="#f0f6fc" font-weight="600">InvoiceItem</text>
+<rect x="313.0" y="156" width="214" height="48" rx="10" fill="#312858" stroke="#ac98ff" stroke-width="1.5"/>
+<text x="420" y="186" font-size="16" fill="#f0f6fc" font-weight="600">MarketplaceListing</text>
+<rect x="28.0" y="156" width="214" height="48" rx="10" fill="#123451" stroke="#539bf5" stroke-width="1.5"/>
+<text x="135" y="186" font-size="16" fill="#f0f6fc" font-weight="600">Lender</text>
+<rect x="28.0" y="292" width="214" height="48" rx="10" fill="#103d38" stroke="#45c6ad" stroke-width="1.5"/>
+<text x="135" y="322" font-size="16" fill="#f0f6fc" font-weight="600">FractionalInvestment</text>
+<rect x="313.0" y="292" width="214" height="48" rx="10" fill="#103d38" stroke="#45c6ad" stroke-width="1.5"/>
+<text x="420" y="322" font-size="16" fill="#f0f6fc" font-weight="600">RepaymentSchedule</text>
+<rect x="598.0" y="292" width="214" height="48" rx="10" fill="#103d38" stroke="#45c6ad" stroke-width="1.5"/>
+<text x="705" y="322" font-size="16" fill="#f0f6fc" font-weight="600">FactoringAgreement</text>
+<rect x="313.0" y="416" width="214" height="48" rx="10" fill="#103d38" stroke="#45c6ad" stroke-width="1.5"/>
+<text x="420" y="446" font-size="16" fill="#f0f6fc" font-weight="600">Payment</text>
+<path d="M242 55H313" stroke="#a1b6cb" stroke-width="1.8" fill="none"/>
+<path d="M527 55H598" stroke="#a1b6cb" stroke-width="1.8" fill="none"/>
+<path d="M420 79V156" stroke="#a1b6cb" stroke-width="1.8" fill="none"/>
+<path d="M135 204V292" stroke="#a1b6cb" stroke-width="1.8" fill="none"/>
+<path d="M313 180H204V292" stroke="#a1b6cb" stroke-width="1.8" fill="none"/>
+<path d="M420 204V292" stroke="#a1b6cb" stroke-width="1.8" fill="none"/>
+<path d="M527 180H705V292" stroke="#a1b6cb" stroke-width="1.8" fill="none"/>
+<path d="M420 340V416" stroke="#a1b6cb" stroke-width="1.8" fill="none"/>
+<text x="278" y="43" font-size="16" fill="#bbccde" font-weight="600">1 : N</text>
+<text x="562" y="43" font-size="16" fill="#bbccde" font-weight="600">1 : N</text>
+<text x="478" y="125" font-size="16" fill="#bbccde" font-weight="600">1 : 0..1</text>
+<text x="96" y="255" font-size="16" fill="#bbccde" font-weight="600">1 : N</text>
+<text x="245" y="255" font-size="16" fill="#bbccde" font-weight="600">1 : N</text>
+<text x="461" y="255" font-size="16" fill="#bbccde" font-weight="600">1 : N</text>
+<text x="756" y="255" font-size="16" fill="#bbccde" font-weight="600">1 : 0..1</text>
+<text x="479" y="384" font-size="16" fill="#bbccde" font-weight="600">0..1 : N</text>
+<text x="420" y="495" font-size="15" fill="#bbccde" font-weight="400">1   One                 0..1   Optional                 N   Zero or more</text>
+</svg>

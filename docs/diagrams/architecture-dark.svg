@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="528" viewBox="0 0 840 528" font-family="Arial, sans-serif" text-anchor="middle">
+<title>Browser, Vercel and Render services with separate paths for stored translations and live audio</title>
+<rect width="840" height="528" rx="16" fill="#101822"/>
+<defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5L0 7Z" fill="#a1b6cb"/></marker></defs>
+<rect x="317.0" y="22" width="206" height="48" rx="10" fill="#123451" stroke="#539bf5" stroke-width="1.5"/>
+<text x="420" y="52" font-size="16" fill="#f0f6fc" font-weight="600">Browser</text>
+<rect x="317.0" y="127" width="206" height="48" rx="10" fill="#123451" stroke="#539bf5" stroke-width="1.5"/>
+<text x="420" y="157" font-size="16" fill="#f0f6fc" font-weight="600">Vercel · Next.js 16</text>
+<rect x="28.0" y="127" width="218" height="48" rx="10" fill="#103d38" stroke="#45c6ad" stroke-width="1.5"/>
+<text x="137" y="157" font-size="16" fill="#f0f6fc" font-weight="600">22 saved translations</text>
+<rect x="317.0" y="239" width="206" height="48" rx="10" fill="#312858" stroke="#ac98ff" stroke-width="1.5"/>
+<text x="420" y="269" font-size="16" fill="#f0f6fc" font-weight="600">Render · FastAPI</text>
+<rect x="34.0" y="346" width="206" height="48" rx="10" fill="#312858" stroke="#ac98ff" stroke-width="1.5"/>
+<text x="137" y="376" font-size="16" fill="#f0f6fc" font-weight="600">Marketplace</text>
+<rect x="310.0" y="346" width="220" height="48" rx="10" fill="#312858" stroke="#ac98ff" stroke-width="1.5"/>
+<text x="420" y="376" font-size="16" fill="#f0f6fc" font-weight="600">Voice access + quota</text>
+<rect x="34.0" y="454" width="206" height="48" rx="10" fill="#103d38" stroke="#45c6ad" stroke-width="1.5"/>
+<text x="137" y="484" font-size="16" fill="#f0f6fc" font-weight="600">Demo records</text>
+<rect x="317.0" y="454" width="206" height="48" rx="10" fill="#103d38" stroke="#45c6ad" stroke-width="1.5"/>
+<text x="420" y="484" font-size="16" fill="#f0f6fc" font-weight="600">Usage ledger</text>
+<rect x="596.0" y="346" width="222" height="48" rx="10" fill="#103d38" stroke="#45c6ad" stroke-width="1.5"/>
+<text x="707" y="376" font-size="16" fill="#f0f6fc" font-weight="600">Sarvam Voice Agents</text>
+<path d="M420 70V126" stroke="#a1b6cb" stroke-width="1.8" fill="none" marker-end="url(#tip)"/>
+<path d="M317 151H247" stroke="#a1b6cb" stroke-width="1.8" fill="none" marker-end="url(#tip)"/>
+<path d="M420 175V238" stroke="#a1b6cb" stroke-width="1.8" fill="none" marker-end="url(#tip)"/>
+<path d="M317 263H137V345" stroke="#a1b6cb" stroke-width="1.8" fill="none" marker-end="url(#tip)"/>
+<path d="M420 287V345" stroke="#a1b6cb" stroke-width="1.8" fill="none" marker-end="url(#tip)"/>
+<path d="M137 394V453" stroke="#a1b6cb" stroke-width="1.8" fill="none" marker-end="url(#tip)"/>
+<path d="M420 394V453" stroke="#a1b6cb" stroke-width="1.8" fill="none" marker-end="url(#tip)"/>
+<path d="M530 370H595" stroke="#a1b6cb" stroke-width="1.8" fill="none" marker-end="url(#tip)"/>
+<path d="M524 46H707V345" stroke="#a1b6cb" stroke-width="1.8" fill="none" marker-end="url(#tip)" marker-start="url(#tip)"/>
+<text x="469" y="103" font-size="15" fill="#bbccde" font-weight="400">HTTPS</text>
+<text x="482" y="213" font-size="15" fill="#bbccde" font-weight="400">API proxy</text>
+<text x="246" y="248" font-size="15" fill="#bbccde" font-weight="400">Listings</text>
+<text x="575" y="325" font-size="15" fill="#bbccde" font-weight="400">Sign URL</text>
+<text x="627" y="144" font-size="16" fill="#bbccde" font-weight="400">Secure audio</text>
+<text x="627" y="166" font-size="16" fill="#bbccde" font-weight="400">WebSocket</text>
+</svg>

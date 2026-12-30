@@ -61,39 +61,10 @@ Choose Light, Dark or System in the top bar. The browser remembers the preferenc
 
 InvoX has a Next.js and React 19 web client and a FastAPI backend. The same frontend can run against two API entry points. The hosted preview exposes a restricted set of routes. A separate development server includes the writable financing workflows.
 
-```mermaid
-flowchart TB
-    B(["Browser"])
-    subgraph Web[" "]
-        UI["Vercel · Next.js 16"]
-        T["22 saved translations"]
-        P["API proxy"]
-        UI --> T
-        UI --> P
-    end
-    subgraph API[" "]
-        A["Render · FastAPI"]
-        R["Marketplace and dashboards"]
-        V["Voice access and quota"]
-        D[("Demo records")]
-        L[("Usage ledger")]
-        A --> R --> D
-        A --> V --> L
-    end
-    S(["Sarvam Voice Agents"])
-    B -->|HTTPS| UI
-    P -->|/api| A
-    V -->|Sign session| S
-    B <-->|Secure audio stream| S
-    style Web fill:#f0f9ff,stroke:#7dd3fc,color:#0c4a6e
-    style API fill:#f5f3ff,stroke:#c4b5fd,color:#4c1d95
-    classDef client fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    classDef service fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
-    classDef data fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-    class B,UI,P client
-    class A,R,V,S service
-    class T,D,L data
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.svg">
+  <img alt="Browser, Vercel and Render services with separate paths for stored translations and live audio" src="docs/diagrams/architecture-light.svg" width="840">
+</picture>
 
 ### How requests travel
 
@@ -101,24 +72,10 @@ flowchart TB
 
 **Live voice.** The backend authorizes the session. The browser streams audio directly to the voice provider after receiving a signed URL. The provider key stays on the server.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant B as Browser
-    participant I as InvoX API
-    participant S as Sarvam Voice Agents
-    B->>I: Login token + private voice code
-    Note right of I: Check access and quota
-    alt Blocked
-        I-->>B: Deny session
-    else Allowed
-        I->>S: Sign session with server key
-        S-->>I: Signed connection URL
-        I-->>B: Session URL (no-store)
-        B->>S: Microphone audio over WSS
-        S-->>B: Audio and transcript
-    end
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/voice-session-dark.svg">
+  <img alt="Voice session authorization, signed URL exchange and direct audio streaming" src="docs/diagrams/voice-session-light.svg" width="840">
+</picture>
 
 The [voice client](frontend/src/components/VoiceAgent.tsx) stops the session after 50 seconds in the tab. A browser timer cannot enforce a provider billing limit.
 
@@ -136,17 +93,10 @@ The [voice client](frontend/src/components/VoiceAgent.tsx) stops the session aft
 
 The [SQLAlchemy models](backend/models.py) separate the commercial invoice from the financing request. A listing references one invoice through a unique foreign key. Multiple lenders can participate through separate investment records.
 
-```mermaid
-erDiagram
-    Vendor ||--o{ Invoice : issues
-    Invoice ||--o{ InvoiceItem : contains
-    Invoice ||--o| MarketplaceListing : backs
-    MarketplaceListing ||--o{ FractionalInvestment : receives
-    Lender ||--o{ FractionalInvestment : commits
-    MarketplaceListing ||--o{ RepaymentSchedule : schedules
-    RepaymentSchedule o|--o{ Payment : records
-    MarketplaceListing ||--o| FactoringAgreement : documents
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/data-model-dark.svg">
+  <img alt="Invoice, listing, investment and repayment relationships with cardinalities" src="docs/diagrams/data-model-light.svg" width="840">
+</picture>
 
 In the development API, a supplier records an invoice and its line items. A marketplace listing defines the capital requested and financing terms. Commitments track each lender’s participation. Agreements, scheduled repayments and payment records capture subsequent activity. Verification reports and activity logs provide context for review.
 
