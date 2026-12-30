@@ -11,6 +11,8 @@ A supplier in Pune has a ₹1,95,880 invoice and needs ₹1,56,704 in working ca
 
 [Run locally](#run-locally) · [Demo walkthrough](#try-the-pune-listing) · [Sarvam integration](#how-sarvam-fits) · [Test coverage](#verification)
 
+[Hear the Marathi Voice Agent](#marathi-voice-test) · [Compare all 22 translations](#live-invoice-translation-results)
+
 ## 11 Sarvam products verified live
 
 These results come from provider tests with synthetic data. The public demo replays recorded translations and uses simulations for most tools. When configured, **AI tools → Voice support** offers a private live call. The demo code is separate from the Sarvam API key.
@@ -31,11 +33,19 @@ These results come from provider tests with synthetic data. The public demo repl
 
 ### Marathi voice test
 
-The local InvoX backend authenticated a demo vendor and opened a live Voice Agents session. A synthesized Marathi question asked about the Pawar Auto Components invoice. The agent identified the data as a demonstration and replied in Marathi with some English finance terms.
+**[Listen to the live agent response](https://raw.githubusercontent.com/Arc000007/InvoX/main/docs/invox-marathi-live.wav)** · [WAV file](docs/invox-marathi-live.wav) · 31.85 seconds · No login or credits required
 
-> पवार ऑटो कंपोनंट्सच्या केसमध्ये, मॅक्सिमम annual interest rate १५ टक्के आहे आणि repayment period ९० दिवस आहे.
+A demo vendor signed in through the [deployed InvoX site](https://invox-iota.vercel.app/tools). The Vercel API proxy reached the Render backend, which authorized a Sarvam Voice Agents session. We streamed a synthesized Marathi question about the Pawar Auto Components listing. The recording contains the agent’s audio only.
 
-The session received 324 audio packets before the 34-second test cutoff. This verified the provider connection and answer. Browser microphone testing is a separate step.
+**Question** — पवार ऑटो कंपोनंट्सच्या इनव्हॉइसचा व्याजदर आणि परतफेडीचा कालावधी किती आहे? मराठीत सांगा.
+
+**Agent transcript**
+
+> बघा, पवार ऑटो कंपोनंट्स हे फक्त एक demonstration data आहे, म्हणजे उदाहरण आहे. यामध्ये annual interest rate १५ टक्के आहे आणि repayment period ९० दिवसांचा आहे. समजलं का तुम्हाला?
+
+The answer matched both figures on the Pune listing, **15% annual interest** and **90 days**. The listing specifies a maximum rate. The agent omitted that qualifier in this response.
+
+The test received 325 audio packets before the 34-second cutoff. It exercised the deployed API and live audio connection using recorded input. Browser microphone capture and speaker playback remain unverified.
 
 ## Judge walkthrough
 
@@ -226,7 +236,7 @@ Open [localhost:3000](http://localhost:3000) and choose **Try lender demo**. Use
 | Frontend | Run `npm run build` in `frontend` for a production build and TypeScript checks. |
 | Browser | Local Chrome checks at 1440 px and 390 px cover the original 21 routes in light and dark modes, including the document review entry screen. These checks cover rendered screens, not every transaction or form submission. |
 
-The screenshots use local data. The translation results above came from live requests. Pronunciation and microphone capture still need live testing.
+The screenshots use local data. The translation results above came from live requests. The [Marathi voice test](#marathi-voice-test) documents the deployed audio session and its limits.
 
 ## Demo boundaries
 
