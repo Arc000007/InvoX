@@ -24,7 +24,7 @@
 <path d="M527 55H598" stroke="#a1b6cb" stroke-width="1.8" fill="none"/>
 <path d="M420 79V156" stroke="#a1b6cb" stroke-width="1.8" fill="none"/>
 <path d="M135 204V292" stroke="#a1b6cb" stroke-width="1.8" fill="none"/>
-<path d="M313 180H204V292" stroke="#a1b6cb" stroke-width="1.8" fill="none"/>
+<path d="M313 180H272V229H204V292" stroke="#a1b6cb" stroke-width="1.8" fill="none"/>
 <path d="M420 204V292" stroke="#a1b6cb" stroke-width="1.8" fill="none"/>
 <path d="M527 180H705V292" stroke="#a1b6cb" stroke-width="1.8" fill="none"/>
 <path d="M420 340V416" stroke="#a1b6cb" stroke-width="1.8" fill="none"/>
@@ -36,5 +36,5 @@
 <text x="461" y="255" font-size="16" fill="#bbccde" font-weight="600">1 : N</text>
 <text x="756" y="255" font-size="16" fill="#bbccde" font-weight="600">1 : 0..1</text>
 <text x="479" y="384" font-size="16" fill="#bbccde" font-weight="600">0..1 : N</text>
-<text x="420" y="495" font-size="15" fill="#bbccde" font-weight="400">1   One                 0..1   Optional                 N   Zero or more</text>
+<text x="420" y="495" font-size="15" fill="#bbccde" font-weight="400">1 = One     ·     0..1 = Optional     ·     N = Zero or more</text>
 </svg>
